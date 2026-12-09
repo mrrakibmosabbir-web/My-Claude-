@@ -1,0 +1,46 @@
+{
+ "title": "বাবার সাইকেল",
+ "handle": "",
+ "music": "sad",
+ "cast": {
+  "abba": {"kind": "man", "beard": "brown", "cap": "tupi", "top": "panjabi", "top_color": "#e8e4d8",
+           "bottom": "lungi", "bottom_color": "#5a6f8a"},
+  "rafi": {"kind": "boy"}
+ },
+ "scenes": [
+  {"type": "title", "text": "বাবার সাইকেল", "dur": 2.8},
+
+  {"bg": "courtyard",
+   "actors": [{"id": "abba", "x": 0.64, "emotion": "neutral"}, {"id": "rafi", "x": "left"}],
+   "beats": [
+    {"enter": "rafi", "from": "left", "to": 0.3},
+    {"say": "rafi", "text": "আব্বা, আমার একটা সাইকেল লাগবো।", "emotion": "happy"},
+    {"say": "abba", "text": "এই বছর ধান ভালো হয় নাই রে বাপ।", "emotion": "sad"}
+   ]},
+
+  {"bg": "courtyard", "shot": "closeup", "on": "rafi",
+   "actors": [{"id": "rafi", "x": 0.5, "face": "front", "emotion": "sad", "gesture": "hand_head"}],
+   "beats": [{"wait": 1.8}]},
+
+  {"bg": "courtyard",
+   "actors": [{"id": "abba", "x": 0.64, "emotion": "sad"}, {"id": "rafi", "x": 0.3, "emotion": "sad"}],
+   "beats": [
+    {"wait": 0.4},
+    {"emotion": "abba", "set": "happy"},
+    {"say": "abba", "text": "মন খারাপ করিস না। চল, হাটে যাই।", "gesture": "point"},
+    {"emotion": "rafi", "set": "happy"},
+    {"wait": 0.6}
+   ]},
+
+  {"bg": "market", "props": [{"prop": "bicycle", "x": 0.5, "y": 905, "front": true}],
+   "actors": [{"id": "abba", "x": 0.78, "emotion": "happy"}, {"id": "rafi", "x": 0.22, "emotion": "happy"}],
+   "beats": [
+    {"say": "rafi", "text": "আব্বা, এইটা আমার?", "emotion": "surprised"},
+    {"say": "abba", "text": "হ, তোর।", "emotion": "happy"},
+    {"emotion": "rafi", "set": "happy"},
+    {"wait": 0.6}
+   ]},
+
+  {"type": "end", "text": "বাবার সাইকেল", "sub": "শেষ", "dur": 3.0}
+ ]
+}
