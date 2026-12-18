@@ -16,7 +16,7 @@ const LYING = { who: 'mother', x: 0, y: -118, z: 5, pose: 'lie', face: -1, blank
 const STORY = {
   lang: 'bn',
   seed: 6181,
-  mark: '',
+  mark: 'মায়ার গল্পঘর',
   cast: {
     mother: { sex: 'f', age: 'old', top: 'saree', topCol: '#e8e1cf', trim: '#3f8f6a', hair: 'bun', hairCol: '#b9b4bf', shape: 'heart', skin: '#d39b72', nose: 2, brow: 1 },
     motherY: { sex: 'f', age: 'adult', top: 'saree', topCol: '#c2566a', trim: '#f2b134', hair: 'bun', hairCol: '#2b2145', shape: 'heart', skin: '#d39b72', nose: 2, brow: 1 },
