@@ -4,5 +4,5 @@
 <script>
 // load order: engine, the project's own drawings (extra.js, optional), the story, the voice timing, then the stage
 const P = new URLSearchParams(location.search).get('project').replace(/\/?$/, '/');
-for (const f of ['draw.js', 'people.js', 'props.js', 'sets.js', P + 'extra.js', P + 'story.js', P + 'timing.js', 'stage.js']) document.write(`<script src="${f}"><\/script>`);
+for (const f of ['draw.js', 'people.js', 'props.js', 'sets.js', 'styles.js', P + 'extra.js', P + 'story.js', P + 'timing.js', 'style-pick.js', 'stage.js']) document.write(`<script src="${f}"><\/script>`);
 </script>

@@ -5,12 +5,12 @@
 const E = '../../.claude/skills/story-video-maker/engine/';
 for (const f of ['draw.js', 'people.js', 'props.js']) document.write(`<script src="${E + f}"><\/script>`);
 </script>
-<script src="styles.js"></script>
+<script src="../../.claude/skills/story-video-maker/engine/styles.js"></script>
 <script>
 window.STORY = { cast: {} };
 const N = +(new URLSearchParams(location.search).get('style') || 1), S = STYLES.find(x => x.id === N);
 useStyle(S);
-const T = S.tall || 1;
+const T = 1;   // the style's own height is applied inside useStyle
 const CAST = [
   ['দাদা', { sex: 'm', age: 'old', skin: '#c98e62', shape: 'long', hair: 'bald', hairCol: '#e9e6ea', beard: '#eeeaee', longBeard: true, cover: 'cap', coverCol: '#ffffff', top: 'kurta', topCol: '#f1ede2', trim: '#d9cfb5', low: 'pants', lowCol: '#e4dccb', wrinkles: true }],
   ['বাবা', { sex: 'm', age: 'adult', skin: '#b97f55', shape: 'square', hair: 'short', hairCol: '#2a2228', beard: '#2a2228', moustache: true, top: 'kurta', topCol: '#3f8a4f', trim: '#f2e6b0', low: 'pants', lowCol: '#efe8d8' }],

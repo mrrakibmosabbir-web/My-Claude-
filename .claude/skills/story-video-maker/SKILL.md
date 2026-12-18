@@ -38,6 +38,7 @@ Save pasted text or a .docx as plain `.txt` first, with only the words that are 
 Put `<folder>` where the user wants it, otherwise in the folder they are working in. Never inside the skill.
 
 ## 4. Design, then write the scenes
+The drawing style is fixed: style 10, see `references/style-10-sheet.jpg` and the "Drawing style" part of the scene guide.
 Read `references/scene-guide.md` (how to write `story.js`) and `references/visual-rules.md` (what makes it look right)
 **before** writing. `example/story.js` is a small finished story.
 

@@ -1,6 +1,6 @@
 // styles.js - drawing styles for the story-video-maker engine.
 // Load after draw.js + people.js (+ props.js). Call useStyle(STYLES[n]) once, before drawing.
-// To use a style in a story project: copy this file's code into the project's extra.js and add `useStyle(STYLES[n]);`.
+// The video stage uses style 10 unless the story says `style: <id>` (style 1 = the original look).
 const STYLES = [
   { id: 1, name: 'নরম ক্লাসিক', note: 'এখনকার ভিডিওর স্টাইল: নরম রঙিন আউটলাইন', line: 1, eyes: null, head: 1, bg: '#f4ead8' },
   { id: 2, name: 'কমিক বোল্ড', note: 'মোটা কালো আউটলাইন, উজ্জ্বল রং', line: 1.7, lineCol: '#1b1720', eyes: 'comic', head: 1.05, bg: '#fff3c4', bright: .12 },
@@ -27,7 +27,7 @@ function useStyle(S) {
   };
   for (const k in AGES) AGES[k].head *= S.head;
   if (S.round) FACES.ball = [58, 57, 53];
-  if (S.slim || S.round) { const _person = person; person = (p, o, t) => _person({ ...p, wide: p.wide * (S.slim || 1), shape: S.round ? 'ball' : p.shape }, o, t); }
+  if (S.slim || S.round || S.tall) { const _person = person; person = (p, o, t) => _person({ ...p, wide: p.wide * (S.slim || 1), tall: (p.tall || 1) * (S.tall || 1), shape: S.round ? 'ball' : p.shape }, o, t); }
   if (S.hand) { const E = CanvasRenderingContext2D.prototype.ellipse; CanvasRenderingContext2D.prototype.ellipse = function (x, y, rx, ry, ...r) { if ((rx === 14 && ry === 11.5) || (rx === 8 && ry === 4.6)) { x *= S.hand; y *= S.hand; rx *= S.hand; ry *= S.hand; } return E.call(this, x, y, rx, ry, ...r); }; }
   if (S.eyes) face = function (p, o, t) { _face(p, o, t); eyes(p, o, t); };
 }

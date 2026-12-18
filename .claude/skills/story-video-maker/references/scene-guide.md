@@ -55,6 +55,13 @@ camera glides. Then write only what changes.
 
 Acts, moods and items stay on in the next rows of the same place until you change them.
 
+### Drawing style
+Every video uses **style 10** ("গ্রামের সহজ স্টাইল", see `references/style-10-sheet.jpg`): short people with big round heads, thin arms and legs,
+half-closed eyes, thin dark outlines and warm faded colours. It is set by `engine/styles.js`; do not change it unless the user asks.
+`style: 1` at the top of `STORY` gives the original look (other ids 2-9 are in `styles.js`).
+Cast rules for this style: only the mother and the grandmother cover their head (`cover: 'veil'`, same colour as the saree); a sister or young
+girl has no head cover (`hair: 'braid'`, `top: 'kameez'`). A woman wears a hijab only when the script says so.
+
 ### Cast
 `sex: 'm' | 'f'`, `age: toddler child teen adult old`. Everything else is filled in by the seed; set it yourself for the main people:
 `skin` (colour), `shape` (oval round square long heart chubby), `hair` (men: side short curly spiky middle bald; women: bun braid long bob pony),
