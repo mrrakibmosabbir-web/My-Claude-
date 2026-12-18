@@ -21,11 +21,12 @@ const CAST = [
   ['দাদি', { sex: 'f', age: 'old', skin: '#cf9a70', shape: 'round', hair: 'bun', hairCol: '#dcd8de', top: 'saree', topCol: '#efe9dc', trim: '#6aa58a', cover: 'veil', coverCol: '#efe9dc', wrinkles: true }],
   ['ছোট ছেলে', { sex: 'm', age: 'child', skin: '#c99266', shape: 'chubby', hair: 'short', hairCol: '#231c22', top: 'tee', topCol: '#f2c230', low: 'shorts', lowCol: '#3d6fb0' }]
 ].map(([n, d], i) => [n, makePerson(n, { tall: T * (d.age === 'old' ? .97 : 1), ...d }, 7 + i)]);
+const BN = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
 c = document.getElementById('cv').getContext('2d');
 function sheet() {
   c.fillStyle = S.bg; c.fillRect(0, 0, 1920, 1080);
   c.fillStyle = mix(S.bg, '#ffffff', .45); c.fillRect(0, 0, 1920, 96);
-  c.fillStyle = mix(S.bg, INK, .75); c.beginPath(); c.roundRect(26, 12, 228, 72, 18); c.fill(); words(`স্টাইল ${N}`, 140, 48, 50, '#ffffff', 700);
+  c.fillStyle = mix(S.bg, INK, .75); c.beginPath(); c.roundRect(26, 12, 228, 72, 18); c.fill(); words(`স্টাইল ${BN(N)}`, 140, 48, 50, '#ffffff', 700);
   words(S.name, 280, 48, 50, INK, 700, 'left'); words(S.note, 1890, 50, 32, mix(INK, S.bg, .35), 600, 'right');
   // full cast
   const fy = 620;
