@@ -10,7 +10,7 @@ const STYLES = [
   { id: 6, name: 'পেস্টেল সফট', note: 'হালকা রং, হালকা আউটলাইন', line: .75, soft: true, eyes: null, head: 1.08, bg: '#eaf4ef', pastel: .32 },
   { id: 7, name: 'গ্রাম্য বোল্ড', note: 'গাঢ় বাদামি মোটা আউটলাইন, গোল চোখ', line: 1.35, lineCol: '#3a2418', eyes: 'round', head: 1.14, bg: '#f6e2c0', bright: .05 },
   { id: 8, name: 'সেমি-রিয়েলিস্টিক', note: 'মানুষের মতো মাপ, আলো-ছায়া, সত্যিকারের চোখ, চিকন আউটলাইন', line: .45, lineCol: '#3a2a24', eyes: 'real', head: .74, tall: 1.1, grad: true, bg: '#e8e1d5', mute: .1 },
-  { id: 10, name: 'গ্রামের সহজ স্টাইল', note: 'চিকন হাত-পা, আধবোজা চোখ, পুরনো উষ্ণ রং', line: .55, lineCol: '#2e2420', eyes: 'lid', head: 1.12, limb: .3, hand: .55, slim: .8, bg: '#d9c7a4', mute: .22, muteTo: '#a08a6a', vignette: true },
+  { id: 10, name: 'গ্রামের সহজ স্টাইল', note: 'চিকন হাত-পা, আধবোজা চোখ, পুরনো উষ্ণ রং', line: .55, lineCol: '#2e2420', eyes: 'lid', head: 1.32, tall: .84, round: true, limb: .3, hand: .55, slim: .8, bg: '#d9c7a4', mute: .22, muteTo: '#a08a6a', vignette: true },
   { id: 9, name: 'পেইন্টেড রিয়েলিস্টিক', note: 'আউটলাইন নেই, রং দিয়ে আলো-ছায়া, সত্যিকারের চোখ', line: 0, eyes: 'real', head: .76, tall: 1.1, grad: true, bg: '#dfe6e3', mute: .06 }
 ];
 let STYLE = STYLES[0];
@@ -26,7 +26,8 @@ function useStyle(S) {
     go(w, S.grad ? shade(col) : col);
   };
   for (const k in AGES) AGES[k].head *= S.head;
-  if (S.slim) { const _person = person; person = (p, o, t) => _person({ ...p, wide: p.wide * S.slim }, o, t); }
+  if (S.round) FACES.ball = [58, 57, 53];
+  if (S.slim || S.round) { const _person = person; person = (p, o, t) => _person({ ...p, wide: p.wide * (S.slim || 1), shape: S.round ? 'ball' : p.shape }, o, t); }
   if (S.hand) { const E = CanvasRenderingContext2D.prototype.ellipse; CanvasRenderingContext2D.prototype.ellipse = function (x, y, rx, ry, ...r) { if ((rx === 14 && ry === 11.5) || (rx === 8 && ry === 4.6)) { x *= S.hand; y *= S.hand; rx *= S.hand; ry *= S.hand; } return E.call(this, x, y, rx, ry, ...r); }; }
   if (S.eyes) face = function (p, o, t) { _face(p, o, t); eyes(p, o, t); };
 }
