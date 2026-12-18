@@ -8,7 +8,7 @@ for (const f of ['draw.js', 'people.js', 'props.js']) document.write(`<script sr
 <script src="styles.js"></script>
 <script>
 window.STORY = { cast: {} };
-const N = +(new URLSearchParams(location.search).get('style') || 1), S = STYLES[N - 1];
+const N = +(new URLSearchParams(location.search).get('style') || 1), S = STYLES.find(x => x.id === N);
 useStyle(S);
 const T = S.tall || 1;
 const CAST = [
@@ -25,6 +25,7 @@ const BN = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d
 c = document.getElementById('cv').getContext('2d');
 function sheet() {
   c.fillStyle = S.bg; c.fillRect(0, 0, 1920, 1080);
+  if (S.vignette) { const g = c.createRadialGradient(960, 420, 200, 960, 540, 1150); g.addColorStop(0, 'rgba(255,236,190,.55)'); g.addColorStop(1, 'rgba(70,45,25,.55)'); c.fillStyle = g; c.fillRect(0, 0, 1920, 1080); }
   c.fillStyle = mix(S.bg, '#ffffff', .45); c.fillRect(0, 0, 1920, 96);
   c.fillStyle = mix(S.bg, INK, .75); c.beginPath(); c.roundRect(26, 12, 228, 72, 18); c.fill(); words(`স্টাইল ${BN(N)}`, 140, 48, 50, '#ffffff', 700);
   words(S.name, 280, 48, 50, INK, 700, 'left'); words(S.note, 1890, 50, 32, mix(INK, S.bg, .35), 600, 'right');
