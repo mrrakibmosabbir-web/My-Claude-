@@ -13,7 +13,7 @@ async function open() {
   const send = (method, params = {}) => new Promise((a, b) => { wait.set(++id, [a, b]); sock.send(JSON.stringify({ id, method, params })); });
   const run = async expression => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception?.description || r.exceptionDetails.text) + '\n' + errs.join('\n')); return r.result.value; };
   await send('Runtime.enable'); await send('Page.enable'); const loaded = new Promise(r => { const old = sock.onmessage; sock.onmessage = e => { old(e); if (JSON.parse(e.data).method === 'Page.loadEventFired') r(); }; });
-  const url = pathToFileURL(path.join(here, '../engine/stage.html')); url.searchParams.set('shape', shape); url.searchParams.set('project', pathToFileURL(proj).href); await send('Page.navigate', { url: url.href }); await loaded;
+  const url = pathToFileURL(path.join(here, '../engine/stage.html')); url.searchParams.set('shape', shape); url.searchParams.set('scale', opt('scale', '1')); url.searchParams.set('project', pathToFileURL(proj).href); await send('Page.navigate', { url: url.href }); await loaded;
   const info = await run('window.ready'); if (!info) throw new Error('the story did not load:\n' + errs.join('\n'));
   return { run, info, jpg: async (t, q) => Buffer.from((await run(`grab(${t},${q || .92})`)).split(',')[1], 'base64'), close: () => new Promise(r => { pr.once('exit', () => { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 4 }); } catch {} r(); }); pr.kill(); }) };
 }

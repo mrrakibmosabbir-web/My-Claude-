@@ -1,6 +1,6 @@
 // stage.js - reads STORY (story.js) and TIMING (timing.js) and draws any moment t of the video in either shape.
 const Q = new URLSearchParams(location.search), WIDE = Q.get('shape') === 'wide', W = WIDE ? 1920 : 1080, H = WIDE ? 1080 : 1920;
-const cv = document.getElementById('stage'); cv.width = W; cv.height = H; c = cv.getContext('2d');
+const K = +(Q.get('scale') || 1), cv = document.getElementById('stage'); cv.width = W * K; cv.height = H * K; c = cv.getContext('2d');
 const OUT = ['yard', 'village', 'field', 'river', 'street', 'bazaar', 'roof', 'mosque', 'graveyard', 'school', 'station'];
 const SEATS = { chair: 118, stool: 90, bench: 112, sofa: 118, bed: 132, cot: 112, rickshaw: 118 };
 const PROBLEMS = []; const oops = (i, m) => { const s = `row ${i + 1}: ${m}`; if (!PROBLEMS.includes(s)) PROBLEMS.push(s); };
@@ -93,7 +93,7 @@ function drawRow(R, t) {
   return { cam, heads, L };
 }
 function frame(t) {
-  t = clamp(t, 0, DUR - .001); const R = ROWS.find(r => t < r.end) || ROWS[ROWS.length - 1]; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; const { heads, cam } = drawRow(R, t);
+  t = clamp(t, 0, DUR - .001); const R = ROWS.find(r => t < r.end) || ROWS[ROWS.length - 1]; c.setTransform(K, 0, 0, K, 0, 0); c.globalAlpha = 1; const { heads, cam } = drawRow(R, t);
   const g = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .5, W / 2, H / 2, Math.hypot(W, H) * .56); g.addColorStop(0, 'rgba(43,33,69,0)'); g.addColorStop(1, 'rgba(43,33,69,.13)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   for (const b of [].concat(R.bubble || [])) bubble(R, b, t, heads, cam);
   for (const f of R.fx || []) if (f.fx === 'flash') { const q = t - cue(R, f.on); if (q >= 0 && q < .22) { c.fillStyle = `rgba(255,255,255,${.75 * (1 - q / .22)})`; c.fillRect(0, 0, W, H); } } else if (f.fx === 'dim') { const k = ease((t - cue(R, f.on)) / .8); c.fillStyle = `rgba(24,18,48,${.45 * k})`; c.fillRect(0, 0, W, H); }

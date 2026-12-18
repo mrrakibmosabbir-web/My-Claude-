@@ -11,8 +11,8 @@ account, API key or paid service is needed.
 Talk to the user in their own language, short and plain. Run every command yourself.
 
 ## What this skill does not do
-It only makes videos. It does not write scripts, make voices, or make thumbnails, cover pictures, titles, descriptions or
-hashtags. If the user asks for one of these, say in one line that this skill only makes the video, and carry on.
+It does not write scripts or make voices. After the video it makes 3 thumbnails, titles, a description and tags in the channel's
+style: see `references/thumbnail-style.md`.
 
 ## 1. Ask for both files first ⛔
 Before any other work you need:
