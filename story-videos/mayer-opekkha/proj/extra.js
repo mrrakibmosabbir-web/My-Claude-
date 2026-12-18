@@ -72,3 +72,15 @@ SETS.airport = (v, q, t) => {
   box(v.l - 20, v.t - 20, v.r - v.l + 40, 120 + (-1100 - v.t), 0, '#d5d8e3', 3);
   tiles(v, '#cfd3dc', 'tile');
 };
+
+// photo frame: the person sits lower and a little smaller so the head and cap stay inside the picture
+PROPS.frame = (o, t) => {
+  const w = o.w || 120, h = o.h || 150;
+  box(-w / 2, -h / 2, w, h, 5, o.col || '#b9814f', 5);
+  box(-w / 2 + 11, -h / 2 + 11, w - 22, h - 22, 2, '#f6efe0', 3);
+  if (o.who && STORY.cast[o.who]) {
+    c.save(); c.beginPath(); c.rect(-w / 2 + 12, -h / 2 + 12, w - 24, h - 24); c.clip();
+    person(STORY.cast[o.who], { x: 0, y: h / 2 + 235 * .56 + 34, s: .56, face: 1, mood: o.mood || 'happy', photo: true }, 1);
+    c.restore();
+  }
+};
