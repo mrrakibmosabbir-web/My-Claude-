@@ -1,0 +1,9 @@
+# big or rebuildable files: audio, rendered pictures and videos
+*.mp3
+*.wav
+*.m4a
+*.mp4
+*/proj/out/
+*/proj/cues.json
+*/thumbs/still_*
+*/thumbs4k/still_*

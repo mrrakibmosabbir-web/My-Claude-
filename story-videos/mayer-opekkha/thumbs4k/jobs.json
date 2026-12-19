@@ -1,0 +1,56 @@
+[
+ {
+  "image": "still_wide_280.1.jpg",
+  "crop": [
+   1300,
+   640,
+   3500
+  ],
+  "title": "মা আর নাই!",
+  "lines": [
+   "ঈদের শাড়ি হাতে",
+   "ফিরল ছেলে"
+  ],
+  "out": "thumb_4k_1.jpg",
+  "titleSize": 140,
+  "linesSize": 112,
+  "linesTop": 390,
+  "badgeTop": 690
+ },
+ {
+  "image": "still_wide_113.0.jpg",
+  "crop": [
+   1780,
+   420,
+   3100
+  ],
+  "title": "ছেলের পাঞ্জাবি বুকে মা",
+  "lines": [
+   "মায়ের শেষ",
+   "অপেক্ষা"
+  ],
+  "out": "thumb_4k_2.jpg",
+  "titleSize": 140,
+  "linesSize": 112,
+  "linesTop": 390,
+  "badgeTop": 690
+ },
+ {
+  "image": "still_wide_239.6.jpg",
+  "crop": [
+   1760,
+   520,
+   3300
+  ],
+  "title": "মাগো, আমি আসতেছি!",
+  "lines": [
+   "ফেরার আগেই",
+   "মা চলে গেল"
+  ],
+  "out": "thumb_4k_3.jpg",
+  "titleSize": 140,
+  "linesSize": 112,
+  "linesTop": 390,
+  "badgeTop": 690
+ }
+]
