@@ -18,9 +18,15 @@ After every video, make **3 YouTube thumbnails** for the user to choose from, pl
    ~third with the head at 30-45 % of the height. Then `node tools/thumbs.cjs jobs.json` (needs playwright).
 4. Look at all 3 and fix crops that cut a head or put the title on a face.
 
-## Title format
-Like the channel's competitors: a spoken line or saying in the story's dialect, then ` / `, then the emotional hook.
-Example: `মা মরলে বাপ হয় তালই / যেই আব্বা আমারে কাঁধে নিয়া ঘুরত` . Give 3 options.
+## Title format (the user's own title that did well comes first)
+1. **Hidden truth + reveal** (main style): a time or number, who hid what, then the moment it came out, ending with `(পুরা গল্প)`.
+   Example that got good views: `১৪ বছর আম্মা মিথ্যা বলছে, ট্রাংক খুলতেই বের হলো আসল সত্য! (পুরা গল্প)`
+2. A spoken line in the story's dialect, ` / `, then the emotional hook: `মা মরলে বাপ হয় তালই / যেই আব্বা আমারে কাঁধে নিয়া ঘুরত`.
+Give 3 options, mostly of kind 1. Use only facts from the script (no made-up numbers).
+
+## Thumbnail words
+Title: the mystery object or moment ("রাত ৩টায় চুলায়!", "আলমারিতে লুকানো পাঞ্জাবি!"). Right lines: the hidden pain in 2 short lines
+("১৪ বছর / লুকানো কষ্ট", "একটা লেপ, ছয়জন মানুষ / আম্মা ঘুমাইতো কই?"). Use `"mood": "dark"` for the warm dark room look with light on the person.
 
 ## Also give
 - A description (story summary in 3-5 lines, a line asking to like, comment and subscribe, the channel name, 3 hashtags).

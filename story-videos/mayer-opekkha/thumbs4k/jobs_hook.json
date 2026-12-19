@@ -1,0 +1,5 @@
+[
+ {"image": "still_wide_113.0.jpg", "crop": [1780, 420, 3100], "title": "আলমারিতে লুকানো পাঞ্জাবি!", "lines": ["আম্মা কইছিল", "‘সমস্যা নাই’"], "out": "hook_4k_1.jpg", "mood": "dark", "titleSize": 136, "linesSize": 112, "linesTop": 390, "badgeTop": 690},
+ {"image": "still_wide_287.1.jpg", "crop": [1764, 210, 3200], "title": "ঘরের কোণে মায়ের পাঞ্জাবি!", "lines": ["ছেলে ফিরতেই", "বের হলো সত্য"], "out": "hook_4k_2.jpg", "mood": "dark", "titleSize": 132, "linesSize": 112, "linesTop": 390, "badgeTop": 690},
+ {"image": "still_wide_280.1.jpg", "crop": [1300, 640, 3500], "title": "ঈদের ৫ দিন আগে!", "lines": ["শাড়ি হাতে ফিরল", "মা আর নাই"], "out": "hook_4k_3.jpg", "mood": "dark", "titleSize": 140, "linesSize": 112, "linesTop": 390, "badgeTop": 690}
+]
