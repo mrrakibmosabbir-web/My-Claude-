@@ -1,0 +1,892 @@
+[
+{
+"word": "A",
+"start": 0.0,
+"end": 0.128
+},
+{
+"word": "leaf",
+"start": 0.128,
+"end": 0.448
+},
+{
+"word": "falls",
+"start": 0.448,
+"end": 0.96
+},
+{
+"word": "The",
+"start": 0.96,
+"end": 1.344
+},
+{
+"word": "samurai",
+"start": 1.344,
+"end": 1.792
+},
+{
+"word": "draws",
+"start": 1.792,
+"end": 2.496
+},
+{
+"word": "flicks",
+"start": 2.496,
+"end": 3.2
+},
+{
+"word": "sheathes",
+"start": 3.2,
+"end": 4.032
+},
+{
+"word": "The",
+"start": 4.096,
+"end": 4.288
+},
+{
+"word": "leaf",
+"start": 4.288,
+"end": 4.48
+},
+{
+"word": "lands",
+"start": 4.48,
+"end": 4.8
+},
+{
+"word": "in",
+"start": 4.8,
+"end": 4.992
+},
+{
+"word": "two",
+"start": 4.992,
+"end": 5.184
+},
+{
+"word": "halves",
+"start": 5.184,
+"end": 5.952
+},
+{
+"word": "The",
+"start": 5.952,
+"end": 6.08
+},
+{
+"word": "farmer's",
+"start": 6.08,
+"end": 6.592
+},
+{
+"word": "jaw",
+"start": 6.592,
+"end": 6.784
+},
+{
+"word": "hits",
+"start": 6.784,
+"end": 7.008
+},
+{
+"word": "the",
+"start": 7.008,
+"end": 7.104
+},
+{
+"word": "floor",
+"start": 7.104,
+"end": 7.936
+},
+{
+"word": "You",
+"start": 7.936,
+"end": 8.064
+},
+{
+"word": "see",
+"start": 8.064,
+"end": 8.448
+},
+{
+"word": "everyone",
+"start": 8.448,
+"end": 8.832
+},
+{
+"word": "thought",
+"start": 8.832,
+"end": 9.024
+},
+{
+"word": "the",
+"start": 9.024,
+"end": 9.152
+},
+{
+"word": "magic",
+"start": 9.152,
+"end": 9.472
+},
+{
+"word": "was",
+"start": 9.472,
+"end": 9.568
+},
+{
+"word": "in",
+"start": 9.568,
+"end": 9.664
+},
+{
+"word": "that",
+"start": 9.664,
+"end": 9.856
+},
+{
+"word": "sword",
+"start": 9.856,
+"end": 10.624
+},
+{
+"word": "One",
+"start": 10.624,
+"end": 10.88
+},
+{
+"word": "bamboo",
+"start": 10.88,
+"end": 11.2
+},
+{
+"word": "stalk",
+"start": 11.2,
+"end": 11.52
+},
+{
+"word": "was",
+"start": 11.52,
+"end": 11.648
+},
+{
+"word": "about",
+"start": 11.648,
+"end": 11.904
+},
+{
+"word": "to",
+"start": 11.904,
+"end": 12.064
+},
+{
+"word": "prove",
+"start": 12.064,
+"end": 12.224
+},
+{
+"word": "them",
+"start": 12.224,
+"end": 12.352
+},
+{
+"word": "wrong",
+"start": 12.352,
+"end": 13.12
+},
+{
+"word": "The",
+"start": 13.12,
+"end": 13.248
+},
+{
+"word": "farmer",
+"start": 13.248,
+"end": 13.632
+},
+{
+"word": "begs",
+"start": 13.632,
+"end": 13.888
+},
+{
+"word": "to",
+"start": 13.888,
+"end": 14.016
+},
+{
+"word": "borrow",
+"start": 14.016,
+"end": 14.272
+},
+{
+"word": "it",
+"start": 14.272,
+"end": 14.72
+},
+{
+"word": "The",
+"start": 14.784,
+"end": 14.912
+},
+{
+"word": "samurai",
+"start": 14.912,
+"end": 15.36
+},
+{
+"word": "shrugs",
+"start": 15.36,
+"end": 15.744
+},
+{
+"word": "and",
+"start": 15.744,
+"end": 15.872
+},
+{
+"word": "hands",
+"start": 15.872,
+"end": 16.096
+},
+{
+"word": "it",
+"start": 16.096,
+"end": 16.192
+},
+{
+"word": "over",
+"start": 16.192,
+"end": 16.96
+},
+{
+"word": "Swing",
+"start": 16.96,
+"end": 17.728
+},
+{
+"word": "Clunk",
+"start": 17.728,
+"end": 18.432
+},
+{
+"word": "Stuck",
+"start": 18.56,
+"end": 19.264
+},
+{
+"word": "He",
+"start": 19.328,
+"end": 19.52
+},
+{
+"word": "yanks",
+"start": 19.52,
+"end": 19.744
+},
+{
+"word": "it",
+"start": 19.744,
+"end": 19.84
+},
+{
+"word": "free",
+"start": 19.84,
+"end": 20.608
+},
+{
+"word": "Swing",
+"start": 20.608,
+"end": 21.376
+},
+{
+"word": "Stuck",
+"start": 21.504,
+"end": 21.888
+},
+{
+"word": "again",
+"start": 21.888,
+"end": 22.528
+},
+{
+"word": "Third",
+"start": 22.528,
+"end": 22.784
+},
+{
+"word": "try",
+"start": 22.784,
+"end": 23.552
+},
+{
+"word": "Stuck",
+"start": 23.552,
+"end": 23.936
+},
+{
+"word": "even",
+"start": 23.936,
+"end": 24.192
+},
+{
+"word": "deeper",
+"start": 24.192,
+"end": 24.896
+},
+{
+"word": "The",
+"start": 25.024,
+"end": 25.184
+},
+{
+"word": "bamboo",
+"start": 25.184,
+"end": 25.536
+},
+{
+"word": "looks",
+"start": 25.536,
+"end": 25.792
+},
+{
+"word": "smug",
+"start": 25.792,
+"end": 26.624
+},
+{
+"word": "So",
+"start": 26.624,
+"end": 26.88
+},
+{
+"word": "the",
+"start": 26.88,
+"end": 27.008
+},
+{
+"word": "samurai",
+"start": 27.008,
+"end": 27.392
+},
+{
+"word": "grabs",
+"start": 27.392,
+"end": 27.712
+},
+{
+"word": "the",
+"start": 27.712,
+"end": 27.84
+},
+{
+"word": "rustiest",
+"start": 27.84,
+"end": 28.288
+},
+{
+"word": "old",
+"start": 28.288,
+"end": 28.416
+},
+{
+"word": "blade",
+"start": 28.416,
+"end": 28.704
+},
+{
+"word": "in",
+"start": 28.704,
+"end": 28.768
+},
+{
+"word": "the",
+"start": 28.768,
+"end": 28.864
+},
+{
+"word": "shed",
+"start": 28.864,
+"end": 29.504
+},
+{
+"word": "The",
+"start": 29.568,
+"end": 29.696
+},
+{
+"word": "farmer",
+"start": 29.696,
+"end": 30.016
+},
+{
+"word": "giggles",
+"start": 30.016,
+"end": 30.784
+},
+{
+"word": "One",
+"start": 30.912,
+"end": 31.104
+},
+{
+"word": "step",
+"start": 31.104,
+"end": 31.744
+},
+{
+"word": "One",
+"start": 31.744,
+"end": 31.936
+},
+{
+"word": "swing",
+"start": 31.936,
+"end": 32.704
+},
+{
+"word": "The",
+"start": 32.704,
+"end": 32.832
+},
+{
+"word": "bamboo",
+"start": 32.832,
+"end": 33.28
+},
+{
+"word": "slides",
+"start": 33.28,
+"end": 33.6
+},
+{
+"word": "apart",
+"start": 33.6,
+"end": 33.92
+},
+{
+"word": "like",
+"start": 33.92,
+"end": 34.112
+},
+{
+"word": "paper",
+"start": 34.112,
+"end": 34.944
+},
+{
+"word": "Here's",
+"start": 34.944,
+"end": 35.2
+},
+{
+"word": "the",
+"start": 35.2,
+"end": 35.328
+},
+{
+"word": "trick",
+"start": 35.328,
+"end": 35.968
+},
+{
+"word": "A",
+"start": 35.968,
+"end": 36.096
+},
+{
+"word": "blade",
+"start": 36.096,
+"end": 36.416
+},
+{
+"word": "only",
+"start": 36.416,
+"end": 36.736
+},
+{
+"word": "cuts",
+"start": 36.736,
+"end": 37.056
+},
+{
+"word": "if",
+"start": 37.056,
+"end": 37.184
+},
+{
+"word": "its",
+"start": 37.184,
+"end": 37.376
+},
+{
+"word": "edge",
+"start": 37.376,
+"end": 37.632
+},
+{
+"word": "travels",
+"start": 37.632,
+"end": 37.952
+},
+{
+"word": "exactly",
+"start": 37.952,
+"end": 38.496
+},
+{
+"word": "along",
+"start": 38.496,
+"end": 38.656
+},
+{
+"word": "its",
+"start": 38.656,
+"end": 38.784
+},
+{
+"word": "own",
+"start": 38.784,
+"end": 38.976
+},
+{
+"word": "path",
+"start": 38.976,
+"end": 39.68
+},
+{
+"word": "Tilt",
+"start": 39.744,
+"end": 40.0
+},
+{
+"word": "it",
+"start": 40.0,
+"end": 40.096
+},
+{
+"word": "a",
+"start": 40.096,
+"end": 40.192
+},
+{
+"word": "hair",
+"start": 40.192,
+"end": 40.704
+},
+{
+"word": "and",
+"start": 40.704,
+"end": 40.832
+},
+{
+"word": "that",
+"start": 40.832,
+"end": 41.024
+},
+{
+"word": "sharp",
+"start": 41.024,
+"end": 41.28
+},
+{
+"word": "edge",
+"start": 41.28,
+"end": 41.6
+},
+{
+"word": "becomes",
+"start": 41.6,
+"end": 41.856
+},
+{
+"word": "a",
+"start": 41.856,
+"end": 42.048
+},
+{
+"word": "flat",
+"start": 42.048,
+"end": 42.24
+},
+{
+"word": "metal",
+"start": 42.24,
+"end": 42.496
+},
+{
+"word": "bar",
+"start": 42.496,
+"end": 42.88
+},
+{
+"word": "slapping",
+"start": 42.88,
+"end": 43.232
+},
+{
+"word": "the",
+"start": 43.232,
+"end": 43.328
+},
+{
+"word": "target",
+"start": 43.328,
+"end": 44.032
+},
+{
+"word": "The",
+"start": 44.16,
+"end": 44.288
+},
+{
+"word": "farmer's",
+"start": 44.288,
+"end": 44.64
+},
+{
+"word": "wrist",
+"start": 44.64,
+"end": 44.992
+},
+{
+"word": "twisted",
+"start": 44.992,
+"end": 45.44
+},
+{
+"word": "every",
+"start": 45.44,
+"end": 45.696
+},
+{
+"word": "swing",
+"start": 45.696,
+"end": 46.4
+},
+{
+"word": "The",
+"start": 46.528,
+"end": 46.656
+},
+{
+"word": "samurai",
+"start": 46.656,
+"end": 47.04
+},
+{
+"word": "cut",
+"start": 47.04,
+"end": 47.232
+},
+{
+"word": "bamboo",
+"start": 47.232,
+"end": 47.68
+},
+{
+"word": "every",
+"start": 47.68,
+"end": 47.936
+},
+{
+"word": "morning",
+"start": 47.936,
+"end": 48.256
+},
+{
+"word": "for",
+"start": 48.256,
+"end": 48.448
+},
+{
+"word": "years",
+"start": 48.448,
+"end": 49.024
+},
+{
+"word": "until",
+"start": 49.024,
+"end": 49.28
+},
+{
+"word": "his",
+"start": 49.28,
+"end": 49.408
+},
+{
+"word": "hands",
+"start": 49.408,
+"end": 49.728
+},
+{
+"word": "moved",
+"start": 49.728,
+"end": 49.984
+},
+{
+"word": "in",
+"start": 49.984,
+"end": 50.208
+},
+{
+"word": "one",
+"start": 50.208,
+"end": 50.368
+},
+{
+"word": "straight",
+"start": 50.368,
+"end": 50.688
+},
+{
+"word": "line",
+"start": 50.688,
+"end": 50.944
+},
+{
+"word": "without",
+"start": 50.944,
+"end": 51.264
+},
+{
+"word": "thinking",
+"start": 51.264,
+"end": 51.968
+},
+{
+"word": "Now",
+"start": 52.16,
+"end": 52.416
+},
+{
+"word": "the",
+"start": 52.416,
+"end": 52.544
+},
+{
+"word": "farmer",
+"start": 52.544,
+"end": 52.832
+},
+{
+"word": "leaves",
+"start": 52.832,
+"end": 53.12
+},
+{
+"word": "the",
+"start": 53.12,
+"end": 53.216
+},
+{
+"word": "famous",
+"start": 53.216,
+"end": 53.504
+},
+{
+"word": "sword",
+"start": 53.504,
+"end": 53.76
+},
+{
+"word": "on",
+"start": 53.76,
+"end": 53.856
+},
+{
+"word": "the",
+"start": 53.856,
+"end": 53.952
+},
+{
+"word": "rack",
+"start": 53.952,
+"end": 54.336
+},
+{
+"word": "and",
+"start": 54.336,
+"end": 54.528
+},
+{
+"word": "picks",
+"start": 54.528,
+"end": 54.688
+},
+{
+"word": "up",
+"start": 54.688,
+"end": 54.784
+},
+{
+"word": "a",
+"start": 54.784,
+"end": 55.008
+},
+{
+"word": "practice",
+"start": 55.008,
+"end": 55.232
+},
+{
+"word": "stick",
+"start": 55.232,
+"end": 55.808
+},
+{
+"word": "Because",
+"start": 55.936,
+"end": 56.192
+},
+{
+"word": "the",
+"start": 56.192,
+"end": 56.32
+},
+{
+"word": "secret",
+"start": 56.32,
+"end": 56.64
+},
+{
+"word": "was",
+"start": 56.64,
+"end": 56.832
+},
+{
+"word": "never",
+"start": 56.832,
+"end": 57.056
+},
+{
+"word": "the",
+"start": 57.056,
+"end": 57.152
+},
+{
+"word": "sword",
+"start": 57.152,
+"end": 57.856
+},
+{
+"word": "It",
+"start": 57.856,
+"end": 57.984
+},
+{
+"word": "was",
+"start": 57.984,
+"end": 58.08
+},
+{
+"word": "the",
+"start": 58.08,
+"end": 58.176
+},
+{
+"word": "hands",
+"start": 58.176,
+"end": 59.056
+}
+]
