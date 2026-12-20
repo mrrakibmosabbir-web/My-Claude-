@@ -1,0 +1,12 @@
+# Project Brief
+- Title:
+- Topic:
+- Target length: 55s, 9:16
+- Voiceover language: English
+- Central object/contrast:
+- Character A (color, hat, personality):
+- Character B (color, hat, personality):
+- Hook (first 4s, action + reaction):
+- Curiosity (puzzle, answer withheld):
+- Payoff line (answers the hook):
+- Facts to verify:
