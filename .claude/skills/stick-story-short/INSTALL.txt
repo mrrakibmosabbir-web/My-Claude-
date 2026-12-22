@@ -1,0 +1,43 @@
+STICK STORY SHORT - a skill for Claude
+======================================
+
+WHAT IT DOES
+You give Claude a topic. It writes a short story and makes a vertical cartoon video (1080x1920)
+with voice, captions, music and sound effects. All pictures are drawn by code, so there are no
+image credits to pay for.
+
+1. INSTALL THE SKILL
+   Claude Code: unzip the file and put the folder "stick-story-short" into
+       Windows:   C:\Users\<your name>\.claude\skills\
+       Mac/Linux: ~/.claude/skills/
+     Then start a new session.
+   Claude app: Settings > Capabilities > Skills > upload the ZIP or .skill file
+     (names in the menu can differ a little). Making videos works best in Claude Code,
+     because the programs below have to run on your own computer.
+
+2. INSTALL THE PROGRAMS (once)
+   Python 3.10 or newer: https://www.python.org/downloads/
+     (on Windows tick "Add python.exe to PATH")
+   FFmpeg:
+     Windows: winget install Gyan.FFmpeg
+     Mac:     brew install ffmpeg
+     Linux:   sudo apt install ffmpeg
+   Then open a NEW terminal and run:
+     python -m pip install skia-python numpy edge-tts
+
+3. USE IT
+   Write to Claude, for example:
+     "Use stick-story-short. Make a 30-second video about why we yawn when others yawn."
+
+   Or make the sample film yourself, inside the folder "scripts":
+     python film.py check
+     python film.py new "my-first-film"
+     python film.py voice "my-first-film"
+     python film.py sheet "my-first-film"
+     python film.py render "my-first-film"
+   The video is my-first-film/out/film.mp4
+
+PLEASE NOTE
+- Write your own stories and characters. Do not copy other people's videos.
+- The voice comes from Microsoft Edge's online read-aloud voices through the free package edge-tts.
+  For commercial work check the terms or record your own voice (see SKILL.md).
