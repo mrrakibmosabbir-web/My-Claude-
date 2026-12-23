@@ -1,5 +1,7 @@
 """Christmas Eve, 1944 - 38-second film. Narration: own_voice.mp3 (word times in prepare.py)."""
 import functools
+import json, pathlib, wave
+import numpy as np
 import engine as E
 from engine import *  # noqa
 
@@ -53,7 +55,7 @@ def hat(c, k, r=40.):
                 form(c, curve([(s * 38, -26), (s * 50, -20), (s * 52, -4), (s * 46, 10), (s * 38, 4)], True), h, 4.6)
             c.drawPath(curve([(-14, -39), (0, -46), (16, -40)]), pen(4, h))
             for s in (-1, 1):
-                c.drawPath(oval(s * 14.5, -3, 14.5), pen(3, '#6a5a3a'))
+                c.drawPath(oval(s * 17, -3, 16.5), pen(2.4, '#8a7440'))
             c.drawPath(poly((-2, -3), (2, -3), close=False), pen(3, '#6a5a3a'))
         else:
             form(c, curve([(-39, 6), (-40, -20), (-20, -40), (0, -34), (20, -40), (40, -20), (39, 6), (30, -14), (0, -27), (-30, -14)], True), '#8a5426', 4.4)
@@ -63,6 +65,45 @@ def hat(c, k, r=40.):
 
 
 E.hat = hat
+
+
+def fist(c, x, y, r=8., fingers=0, rot=0.):
+    """a hand in the colour of the face; 1 finger points up, 5 = open palm"""
+    n = [(-90, 25)] if fingers == 1 else [(rot + (i - (fingers - 1) / 2) * 27, 19 if 0 < i < fingers - 1 else 16) for i in range(fingers)]
+    if fingers == 5:
+        n = [(-152, 17), (-116, 22), (-93, 24), (-70, 22), (-30, 17)]
+    p = [poly((x, y), (x + cos(math.radians(g)) * l, y + sin(math.radians(g)) * l), close=False) for g, l in n]
+    for q in p:
+        c.drawPath(q, pen(11))
+    c.drawPath(oval(x, y, r + (3 if fingers > 1 else 1.5)), fill(INK))
+    for q in p:
+        c.drawPath(q, pen(5.4, SKIN))
+    c.drawPath(oval(x, y, r - (0 if fingers > 1 else 1.8)), fill(SKIN))
+
+
+E.fist = fist
+_actor = E.actor
+
+
+def actor(c, who, t=0., walk=None, hl=(-30, -43), hr=(30, -43), **k):
+    _actor(c, who, t, walk, hl, hr, **k)
+
+
+@functools.lru_cache(None)
+def loud():
+    with wave.open(str(pathlib.Path(__file__).with_name('voice.wav'))) as f:
+        x = np.frombuffer(f.readframes(f.getnframes()), '<i2').astype(float)
+        q = f.getframerate() // 30
+    v = np.array([np.sqrt((x[i:i + q] ** 2).mean()) for i in range(0, len(x) - q, q)])
+    return np.clip(v / np.percentile(v, 93), 0, 1)
+
+
+def lips(T):
+    """mouth opening from the real loudness of the voice"""
+    v = loud()
+    i = int(T * 30)
+    a = v[max(0, i - 1):i + 2]
+    return float(a.mean()) if len(a) and a.mean() > .12 else 0
 
 
 def mouth(t, a, b):
@@ -92,7 +133,7 @@ def rifle(c, wood='#7d4a28'):
     c.drawPath(curve([(-14, 4), (-10, 11), (-4, 4)]), pen(3))
 
 
-def back_view(c, who, t, gun=True, bob=0., stool=False):
+def back_view(c, who, t, gun=True, bob=0., stool=False, step=None, aim=-62):
     """a soldier seen from behind"""
     k = CAST[who]
     if stool:
@@ -100,19 +141,23 @@ def back_view(c, who, t, gun=True, bob=0., stool=False):
         for i in (-1, 1):
             c.drawPath(poly((i * 24, -40), (i * 30, 0), close=False), pen(9))
     for i in () if stool else (-1, 1):
-        limb(c, (i * 10, -66), (i * 14, -2), 34, 34, i * .2, 8)
+        limb(c, (i * 10, -66), (i * 14, -2 - (max(0, sin(step + (pi if i > 0 else 0))) * 18 if step is not None else 0)), 34, 34, i * .2, 8)
     form(c, curve([(-14, -120 + bob), (14, -120 + bob), (27, -96), (29, -52), (-29, -52), (-27, -96)], True), k['top'], 5.6)
     form(c, box(-29, -78, 58, 9), '#33261f', 3)
     form(c, box(-17, -108 + bob, 34, 28, 6), dark(k['top'], .25), 4.4)
     for s in (-1, 1):
         c.drawPath(curve([(s * 24, -106 + bob), (s * 36, -84), (s * 27, -62)]), pen(8.5))
     if gun:
-        with at(c, 6, -96 + bob, 1, -62):
+        with at(c, 6, -96 + bob, 1, aim):
             rifle(c)
     with at(c, 0, -156 + bob + sin(t * 2.6)):
         form(c, oval(0, 0, 40), SKIN, 5.6, .4)
         h = k['hatc']
-        form(c, curve([(-42, 2), (-42, -34), (-24, -56), (0, -61), (24, -56), (42, -34), (42, 2), (47, 16), (0, 21), (-47, 16)], True), h, 5.4)
+        if k['hat'] == 'cap':
+            form(c, curve([(-38, -14), (-40, -40), (-20, -57), (6, -58), (30, -52), (39, -34), (38, -14)], True), h, 5.2)
+            form(c, box(-39, -26, 78, 15, 5), dark(h, .12), 4)
+        else:
+            form(c, curve([(-42, -4), (-42, -34), (-24, -56), (0, -61), (24, -56), (42, -34), (42, -4), (47, 10), (0, 14), (-47, 10)], True), h, 5.4)
 
 
 # ------------------------------------------------------------------ sets
@@ -191,9 +236,6 @@ def cabin_img(open_=False, morning=False):
             for i in range(1, 4):
                 c.drawPath(poly((x + i * 34, h - 2.2 * PX), (x + i * 34, h), close=False), pen(4))
             c.drawPath(oval(x + 116, h - 1.05 * PX, 8), fill('#e8b23a'))
-            form(c, oval(x + 68, h - 1.65 * PX, 30), '#2f7a4a', 5)
-            c.drawPath(oval(x + 68, h - 1.65 * PX, 13), fill('#6b3a22'))
-            c.drawPath(oval(x + 68, h - 1.44 * PX, 9), fill('#e0303a'))
         c.drawPath(box(x, h - 2.2 * PX, 136, 2.25 * PX), pen(7))
         form(c, box(w * .73, 40, 70, 210), '#7a5a5a', 7)
         roof = curve([(w / 2, h - 5.25 * PX), (w * .75, h - 3.95 * PX), (w - 6, h - 2.45 * PX), (w - 14, h - 2.1 * PX), (w - 80, h - 2.3 * PX), (w * .74, h - 3.35 * PX), (w / 2, h - 4.6 * PX), (w * .26, h - 3.35 * PX), (80, h - 2.3 * PX), (14, h - 2.1 * PX), (6, h - 2.45 * PX), (w * .25, h - 3.95 * PX)], True)
@@ -282,9 +324,6 @@ def fire(c, t, k=1.):
         pts = [(-55 * q, 0)] + [(-55 * q + 110 * q * i / 8, -(100 * sin(pi * i / 8) ** .7 * q * ((1 if i % 2 else .6) + .2 * sin(t * 13 + i * 2.3)))) for i in range(1, 8)] + [(55 * q, 0)]
         c.drawPath(curve(pts, True), fill(cc, .95, 2))
     c.drawPath(oval(0, -40, 260 * k), glow(0, -40, 260 * k, '#ff9a3c', .5 + .08 * sin(t * 17)))
-    for s in (-1, 1):
-        with at(c, 0, -4, 1, s * 12):
-            form(c, box(-60, -9, 120, 18, 8), '#6a3a22', 4)
 
 
 def xmas(c, t):
@@ -296,7 +335,7 @@ def xmas(c, t):
     star(c, 0, -188, .8)
 
 
-def inside(s, T, back_='f', side=True):
+def inside(s, T, back_='f', side=False):
     """the room: 7 x 8 m, back wall at z = 7"""
     s.plane(planks(7, 9, '#8a5030', .3), (-3.5, 0, 7), (1, 0, 0), (0, 0, -1), 7, 9, 0)
     s.plane(in_wall(7, back_), (-3.5, 3.2, 7), (1, 0, 0), (0, -1, 0), 7, 3.2, .3)
@@ -332,44 +371,64 @@ def sit(c, who, t, hurt=False, **k):
 
 # ------------------------------------------------------------------ shots
 def eve(c, t, T, d, w):
-    cam = path(t, (0, (-3.2, 5.4, -7, 13, -7, -5, 1150)), (1.5, (-.8, 2.6, -2.5, 4, 0, -1, 1300)), (d, (0, 1.6, 1.6, 0, 3, 0, 1400)))
+    n = w('1944') - .04
+    if t < n:                           # hook: a face, a finger on the lips, three men hiding behind her
+        cam = path(t, (0, (.1, 1.5, 1.0, 0, -1, -3, 1450)), (n, (.0, 1.55, 1.75, 0, -1, 1, 1500)))
+        s = Scene(cam)
+        inside(s, T)
+        k = back(t, .05, .32)
+        for x, z, who in ((-1.2, 5.4, 'us2'), (.05, 5.9, 'us3'), (1.25, 5.4, 'us1')):
+            s.actor(x, .25, z, lambda c, who=who, x=x: sit(c, who, T + x, hl=(-27, -90), hr=(27, -90), el=-1, er=1, eyes='wide', pupil=.3, look=(.9, -.1), mouth='flat', brow=1), shadow=.5)
+        s.actor(0, 0, 3.9, lambda c: elis(c, T, hl=(-36, -92), hr=lerp((30, -60), (6, -124), k), er=1, open_hand=(0, 1), eyes='wide', pupil=.4, look=(lerp(-.7, .9, ramp(t, .35, .55)), 0), mouth='flat', brow=1.3,
+                                          held=lambda c: (c.translate(-36, -96), candle(c, T), c.translate(36, 96))))
+        s.draw(c, 2.6, 2.2)
+        light(c, 'lamp')
+        a = cam.see(-.36, 1.3, 3.9)
+        c.drawPaint(skia.Paint(BlendMode=skia.BlendMode.kMultiply, Shader=skia.GradientShader.MakeRadial(skia.Point(a[0] + 120, a[1] - 60), 1150, [col('#ffffff'), col('#c08a78'), col('#2a1430')], [0, .5, 1])))
+        return
+    u = t - n
+    e = d - n
+    cam = path(u, (0, (-.9, .75, .5, 5, 7, -4, 1250)), (e, (-.35, 1.35, 2.2, 2, 4, 0, 1350)))
     sky(c, cam, 'night', T)
     s = Scene(cam)
     forest(s, T)
-    for x, z, h in ((-2.8, -2, 5), (3.0, -.5, 6), (-3.3, 2, 6), (3.6, 3.4, 5.5)):
+    for x, z, h in ((-3.0, 4, 5.5), (3.1, 5, 6), (3.6, 3.0, 5.5)):
         pine(s, x, z, h, int(z + 5))
-    s.draw(c, 7, 2.5)
+    s.actor(-.95 + .1 * u, 0, 2.9 + .75 * u, lambda c: back_view(c, 'de1', T, bob=-abs(sin(u * 5.5)) * 5, step=u * 5.5), shadow=1)
+    s.draw(c, 5, 2.5)
     light(c, 'night')
     for x in (-1.85, 1.85):
         a = cam.see(x, 1.1, 9)
-        c.drawPaint(glow(a[0], a[1], 420, '#ff9a3c', .5))
-    snow(c, T, 130)
+        c.drawPaint(glow(a[0], a[1], 460, '#ff9a3c', .55))
+    snow(c, T, 130, 130)
 
 
 def hiding(c, t, T, d, w):
-    g = w('German') - .3
-    cam = path(t, (0, (-1.3, 1.6, .4, -3, -12, -4, 1350)), (g, (-.75, 1.3, 1.1, -3, -9, 0, 1450)), (w("mother's") + .12, (.8, 1.45, .8, 6, -5, 1, 1400)), (d, (.95, 1.45, 1.25, 6, -4, 0, 1450)))
+    g = w('in') - .05
+    m = w("mother's")
+    cam = path(t, (0, (-1.0, 1.35, .2, -3, -8, -3, 1350)), (g, (-1.05, 1.2, .75, -2, -6, 0, 1380)), (m, (.75, 1.4, .7, 4, -5, 1, 1380)), (d, (.95, 1.45, 1.25, 4, -4, 0, 1450)))
     s = Scene(cam)
     inside(s, T)
-    look = -.2 + .8 * ramp(t, .4, 1.2)
-    s.actor(-1.95, 0, 4.7, lambda c: sit(c, 'us2', T, hl=(-24, -86), hr=(26, -86), eyes='wide', look=(look, -.1), mouth='flat', blink=blink(t, 1.7), sweat=1), shadow=.5)
-    s.actor(-1.15, 0, 4.1, lambda c: sit(c, 'us3', T + 1, True, hl=(-26, -80), hr=(30, -70), eyes='squint' if t < 1.1 else 'wide', look=(look, -.1), mouth='grit', sweat=3), shadow=.5)
-    s.actor(-.3, 0, 4.8, lambda c: sit(c, 'us1', T + 2, hl=(-24, -86), hr=(26, -86), eyes='wide', look=(look, -.1), mouth='small', blink=blink(t, .9)), shadow=.5)
-    s.actor(1.35, 0, 4.5, lambda c: elis(c, T, hl=(-34, -86), hr=(30, -96), el=1, er=-1, eyes='wide', look=(-.8 + .8 * ramp(t, g, g + .5), 0), mouth='flat', blink=blink(t, 2.3), brow=.8, held=lambda c: (c.translate(34, -100), candle(c, T), c.translate(-34, 100))), shadow=1)
-    s.actor(2.05, 0, 4.9, lambda c: (c.scale(.72, .72), actor(c, 'fritz', T, hl=(-40, -92), hr=(30, -70), eyes='wide', look=(-.6, 0), mouth='small', blink=blink(t, 1.4))), shadow=.7)
-    s.draw(c, 3.6, 3.5)
+    look = lerp(-.7, .9, ramp(t, .5, .9))
+    s.actor(-1.95, 0, 4.8, lambda c: sit(c, 'us2', T, hl=(-27, -90), hr=(27, -90), el=-1, er=1, eyes='wide', pupil=.35, look=(look, -.1), mouth='flat', blink=blink(t, 1.5), brow=.8, headrot=5 * look), shadow=.5)
+    s.actor(-1.1, 0, 4.2, lambda c: sit(c, 'us3', T + 1, True, hl=(-27, -90), hr=(38, -62), el=-1, er=1, eyes='squint' if .15 < t < .8 else 'wide', pupil=.35, look=(.5, .1), mouth='grit' if t < 1.2 else 'small', brow=1, sweat=1, lean=2 * sin(T * 3)), shadow=.5)
+    s.actor(-.22, 0, 4.8, lambda c: sit(c, 'us1', T + 2, hl=(-52, -84), hr=(27, -90), el=1, er=1, eyes='wide', pupil=.35, look=(look, -.1), mouth='small', brow=.6, blink=blink(t, .95), headrot=6 * look), shadow=.5)
+    q = ramp(t, m - .2, m + .35)
+    s.actor(1.2, 0, 4.4, lambda c: elis(c, T, hl=(-36, -90), hr=lerp((30, -43), (50, -52), q), er=-1, eyes='wide', look=(lerp(-.8, .7, ramp(t, m + .35, m + .7)), 0), mouth='flat', blink=blink(t, 2.3), brow=1, held=lambda c: (c.translate(-36, -94), candle(c, T), c.translate(36, 94))), shadow=1)
+    s.actor(lerp(2.2, 1.98, q), 0, 4.5, lambda c: (c.scale(.72, .72), actor(c, 'fritz', T, hl=lerp((-30, -43), (-40, -70), q), eyes='wide', pupil=.35, look=(-.7, -.4), mouth='small', brow=1, blink=blink(t, 1.4))), shadow=.7)
+    s.draw(c, 3.6, 3)
     light(c, 'lamp')
     motes(c, T)
 
 
 def then(c, t, T, d, w):
-    cam = path(t, (0, (-.1, 1.12, .9, 0, -3, -3, 1500)), (d, (.05, 1.18, 1.75, 0, -1, 2, 1650)))
+    cam = path(t, (0, (-.1, 1.1, .5, 0, -3, -2, 1400)), (d, (.05, 1.15, 1.15, 0, -2, 1, 1500)))
     s = Scene(cam)
     inside(s, T)
-    k = ramp(t, .25, .5)
-    for x, z, who, m in ((-.85, 4.1, 'us2', 'flat'), (0, 3.8, 'us3', 'small'), (.88, 4.15, 'us1', 'flat')):
-        s.actor(x, 0, z, lambda c, who=who, m=m, x=x: sit(c, who, T + x, hl=(-24, -86), hr=(26, -86), eyes='wide', pupil=lerp(.5, .2, k), look=(lerp(-.4, 1, k), -.2), mouth=m, headrot=7 * k, sweat=3, brow=1 * k))
-    s.draw(c, 2.2, 4)
+    for i, (x, z, who, m) in enumerate(((-.95, 4.3, 'us2', 'flat'), (0, 3.9, 'us3', 'small'), (.98, 4.35, 'us1', 'flat'))):
+        k = back(t, .22 + i * .09, .42 + i * .09)
+        s.actor(x, 0, z, lambda c, who=who, m=m, x=x, k=k: sit(c, who, T * (1 - .6 * k) + x, hl=(-27, -90), hr=(27, -90), el=-1, er=1, eyes='wide', pupil=lerp(.5, .22, k), look=(lerp(-.5, 1, k), lerp(.4, -.2, k)), mouth=m, headrot=lerp(-6, 9, k), brow=1.2 * k, bob=-3 * k))
+    s.draw(c, 2.8, 4)
     light(c, 'lamp')
     motes(c, T)
 
@@ -377,62 +436,81 @@ def then(c, t, T, d, w):
 def knock(c, t, T, d, w):
     n = w('knock')
     hit = max([math.exp(-(t - n - q) * 13) if t > n + q else 0 for q in (0, .22, .44)])
-    cam = path(t, (0, (.5, 1.2, 2.4, -5, 0, 4, 1300)), (d, (.1, 1.45, 4.0, -1, 0, -2, 1450)))
+    cam = path(t, (0, (-.35, 1.35, .7, 0, -1, 2, 1300)), (d, (-.2, 1.42, 1.5, 0, -1, -1, 1400)))
     s = Scene(cam)
-    inside(s, T, 'ww', False)
-    s.plane(planks(1.75, 2.6, '#c79a62', .4), (-.87, 2.58, 6.98), (1, 0, 0), (0, -1, 0), 1.75, 2.6, .5)
-    j = .035 * hit * sin(t * 90)
-    s.plane(door_img(), (-.7 + j, 2.42 + j * .6, 6.94 - .09 * hit), (1, 0, 0), (0, -1, 0), 1.4, 2.4, .6)
-    s.actor(0, 1.3, 6.8, lambda c: [c.drawPath(curve([(sd * (85 + i * 15), -70 + i * 6), (sd * (96 + i * 18), -30), (sd * (85 + i * 15), 14 - i * 6)]), pen(7, '#fff2c0', min(1, hit * 1.5))) for sd in (-1, 1) for i in range(3)], 2)
-    s.actor(0, 2.4, 6.7, lambda c: puff(c, clamp((t - n) / .8), 9, 90, '#e6cfa8') if t > n else None, 2)
-    s.draw(c, 4, 0)
+    inside(s, T, 'ww')
+    s.plane(planks(1.75, 2.6, '#c79a62', .4), (-.57, 2.58, 6.98), (1, 0, 0), (0, -1, 0), 1.75, 2.6, .5)
+    j = .05 * hit * sin(t * 90)
+    s.plane(door_img(), (-.4 + j, 2.42 + j * .6, 6.94 - .09 * hit), (1, 0, 0), (0, -1, 0), 1.4, 2.4, .6)
+    s.actor(.3, 2.4, 6.7, lambda c: puff(c, clamp((t - n) / .8), 9, 90, '#e6cfa8') if t > n else None, 2)
+    k = ramp(t, n, n + .1)
+    s.actor(-1.0 - .06 * hit, .05 * hit, 4.7, lambda c: elis(c, T, hl=lerp((-30, -43), (-8, -100), k), hr=lerp((30, -43), (46, -74), k), eyes='wide', pupil=lerp(.5, .2, k), look=(1, -.1), mouth='small', brow=1.6, headrot=7 - 8 * hit), shadow=1)
+    s.actor(-.36 - .05 * hit, .07 * hit, 4.5, lambda c: (c.scale(.72, .72), actor(c, 'fritz', T, hl=(-42, -88), eyes='wide', pupil=.2, look=(1, -.3), mouth='open' if hit > .3 else 'small', brow=1.6, headrot=8 - 8 * hit)), shadow=.7)
+    s.draw(c, 3.6, 1.4)
     light(c, 'lamp')
 
 
 def four(c, t, T, d, w):
-    cam = path(t, (0, (-.7, .5, .4, 6, 8, 5, 1300)), (d, (.15, .85, 1.0, -1, 7, -1, 1350)))
+    cam = path(t, (0, (-.5, .6, .2, 4, 7, 3, 1300)), (d, (.05, 1.0, .9, 0, 4, -1, 1350)))
     sky(c, cam, 'night', T)
     s = Scene(cam)
     g = snow_ground('#e9eeff')
     for j in (-1, 0, 1):
         s.plane(g, (j * 13 - 6.5, 0, 38), (1, 0, 0), (0, 0, -1), 13.05, 40, 0)
     for i in range(14):
-        pine(s, -9 + i * 1.4 + (i % 2) * .4, 9 + (i * 5 % 7), 7 + i % 3, i)
-    z = 1.0 * (1 - clamp(t / d))
-    for i, (x, q, who) in enumerate(((-1.5, 6.1, 'de2'), (1.45, 6.0, 'de4'), (.62, 5.2, 'de3'), (-.55, 4.9, 'de1'))):
-        a = t * 7 + i * 1.3
+        pine(s, -9 + i * 1.4 + (i % 2) * .4, 10 + (i * 5 % 7), 7 + i % 3, i)
+    z = 1.5 * (1 - clamp(t / d))
+    for i, (x, q, who) in enumerate(((-1.5, 6.0, 'de2'), (1.5, 6.0, 'de4'), (.56, 5.0, 'de3'), (-.52, 4.7, 'de1'))):
+        a = t * 6 + i * 1.6
 
         def go(c, who=who, a=a, i=i):
-            with at(c, 0, -abs(sin(a)) * 4, 1, 1.6 * sin(a)):
-                actor(c, who, T + i, hl=(-20, -84), hr=(24, -72), el=1, er=-1, eyes='sly', mouth='flat', brow=1.4, blink=blink(t, .7 + i * .2),
+            up = -abs(sin(a)) * 4
+            for sd in (-1, 1):
+                f = max(0, sin(a + (pi if sd > 0 else 0)))
+                e = limb(c, (sd * 10, -66 + up), (sd * 13, -2 - 17 * f), 34, 34, sd * .5, 8)
+                c.drawPath(poly((e[0], e[1]), (e[0] + sd * 11, e[1] + 2), close=False), pen(9))
+            with at(c, 0, up, 1, 1.6 * sin(a)):
+                actor(c, who, T + i, legs=False, hl=(-19, -68), hr=(27, -92), el=1, er=-1, eyes='sly', mouth='flat', brow=1.2, look=(.5 * sin(t * 2.2 + i * 2), 0), blink=blink(t, .7 + i * .2),
                       held=lambda c: (c.save(), c.translate(4, -80), c.rotate(-28), rifle(c), c.restore()))
         s.actor(x, 0, q + z, go, shadow=1.1)
     s.draw(c, 4.2, 3)
-    light(c, 'night')
-    c.drawPaint(glow(W / 2, 1500, 900, '#ff9a3c', .22))
+    soft_night(c)
     snow(c, T, 130, 160)
 
 
 def death(c, t, T, d, w):
     q = w('death')
-    k = ramp(t, q - .1, q + .1)
-    cam = path(t, (0, (.35, 1.5, 1.7, -4, 2, -3, 1500)), (q - .1, (.1, 1.6, 2.45, -1, -1, 0, 1600)), (q + .15, (.0, 1.62, 2.9, 0, -2, 3, 1700)), (d, (0, 1.62, 2.95, 0, -2, 3, 1700)))
+    cam = path(t, (0, (-.15, 1.35, 1.3, 0, -5, -2, 1400)), (.5, (-.1, 1.45, 1.6, 0, -3, 0, 1420)), (d, (.1, 1.5, 2.2, 0, -2, 1, 1500)))
     s = Scene(cam)
-    inside(s, T, '', False)
+    inside(s, T, 'ww')
 
-    def shade(c):       # shadows of helmets and rifles on the wall behind her
-        for x, h in ((-150, 215), (-52, 240), (58, 235), (160, 210)):
-            with at(c, x + 6 * sin(T + x), 0, h / 205):
-                p = skia.Op(oval(0, -156, 38, 40), curve([(-46, -140), (-40, -190), (0, -216), (40, -190), (46, -140), (52, -132), (-52, -132)], True), skia.PathOp.kUnion_PathOp)
-                p = skia.Op(p, curve([(-14, -122), (14, -122), (34, -94), (34, 0), (-34, 0), (-34, -94)], True), skia.PathOp.kUnion_PathOp)
-                c.drawPath(p, fill('#12061e', .72 * ramp(t, .1, .7), 5))
-                c.drawPath(poly((26, -60), (54, -232), close=False), pen(9, '#12061e', .72 * ramp(t, .1, .7)))
-    s.actor(0, 0, 6.9, shade, 1)
-    s.actor(0, 0, 5, lambda c: elis(c, T, hl=(-14, -92), hr=(14, -90), el=1, er=-1, eyes='wide', pupil=lerp(.5, .22, k), mouth='flat' if t < q else 'small', brow=1.3, sweat=4 * ramp(t, .3, 1.2), look=(.4 * sin(t * 5) * (1 - k), 0), blink=blink(t, .5)))
-    s.draw(c, 2.5, 2.2)
+    def shade(c, o=0.):                  # the soldiers outside, seen through the frosted window
+        c.save()
+        c.clipPath(box(-62, -122, 124, 122), True)
+        for i, x in enumerate((-70, 25)):
+            with at(c, x + 34 * sin(t * .9 + i + o), 62, .92):
+                c.drawPath(oval(0, -128, 34, 38), fill('#0c0a24', .9, 3))
+                c.drawPath(curve([(-44, -128), (-40, -164), (0, -186), (40, -164), (44, -128), (52, -118), (-52, -118)], True), fill('#0c0a24', .9, 3))
+                c.drawPath(curve([(-40, -92), (0, -104), (40, -92), (46, 0), (-46, 0)], True), fill('#0c0a24', .9, 3))
+        c.restore()
+    s.actor(-2.08, 1.18, 6.95, shade, 1)
+    s.actor(2.14, 1.18, 6.95, lambda c: shade(c, 2), 1)
+    down, win, shut = t < .5, .5 <= t < q + .12, q + .12 <= t < q + .5
+    k = ramp(t, q + .45, q + .65)
+    s.actor(.12, 0, 4.7, lambda c: elis(c, T, hl=lerp((-10, -96), (-24, -60), k), hr=lerp((10, -92), (24, -60), k), el=1, er=-1, eyes='closed' if shut else 'wide', pupil=.35, mouth='flat', brow=1.6 if not k else -1.2, sweat=1 if win else 0,
+                                        look=(-.4, .9) if down else (-1, -.2) if win else (0, 0), headrot=-3 if down else -9 * (1 - ramp(t, q + .1, q + .3)), bob=2 * shut, lean=-2 * win), shadow=1)
+    dd = table(s, -.35, 3.75, .8, .8)
+    s.actor(-.42, .8, 3.7, lambda c: with_helmet(c), 2)
+    s.items[-1] = (2, -dd + 1e-3, s.items[-1][2], s.items[-1][3], False, None)
+    s.draw(c, 2.6, 1.6)
     light(c, 'lamp')
-    c.drawPaint(skia.Paint(Color=col('#ff2030', .30 * k), BlendMode=skia.BlendMode.kMultiply))
-    c.drawPaint(fill('#c01028', .16 * k))
+    c.drawPaint(fill('#0a0428', .28 * ramp(t, q - .1, q + .1) * (1 - k)))
+
+
+def with_helmet(c):
+    """an American helmet lying on the table"""
+    with at(c, 0, 5, .55, -6):
+        hat(c, CAST['us1'])
 
 
 def soft_night(c):
@@ -446,14 +524,16 @@ def doorway(s, T, t, z=6.2, **k):
 
 
 def truth(c, t, T, d, w):
-    cam = path(t, (0, (.0, 2.1, -1.6, 0, -5, 5, 1300)), (d, (.0, 1.62, .9, 0, -1, 0, 1500)))
+    n = w("doesn't")
+    cam = path(t, (0, (.0, 1.9, -.3, 0, -4, 3, 1350)), (n, (.0, 1.55, 1.9, 0, -1, 0, 1450)), (d, (.0, 1.5, 2.8, 0, 0, 0, 1500)))
     sky(c, cam, 'night', T)
     s = Scene(cam)
-    n = w("doesn't")
-    doorway(s, T, t, hl=(-34, -66), hr=(34, -66), eyes='wide' if t < n else 'sly', mouth='flat', brow=lerp(.5, 1.5, ramp(t, n - .1, n + .1)), blink=blink(t, .3, 1.3), headrot=6 * sin((t - n) * 13) * (n < t < n + .5))
-    for x, z, who in ((-.95, 3.1, 'de2'), (.98, 2.9, 'de1'), (-1.75, 4.2, 'de3'), (1.8, 4.1, 'de4')):
+    forest(s, T, 6.2, True)
+    k = ramp(t, .35, n)                 # she steps out of the door
+    s.actor(0, 0, 6.05 - .45 * k, lambda c: elis(c, T, bob=-3 * abs(sin(t * 6)) * (0 < k < 1), eyes='wide', pupil=.5, mouth='flat', brow=lerp(1, -1.3, ramp(t, n - .15, n + .1)), blink=blink(t, .3, 1.75), headrot=5 * sin((t - n) * 13) * (n < t < n + .5)), shadow=1)
+    for x, z, who in ((-.85, 3.0, 'de2'), (.9, 2.9, 'de1'), (-1.45, 4.3, 'de3'), (1.5, 4.2, 'de4')):
         s.actor(x, 0, z, lambda c, who=who, x=x: back_view(c, who, T + x), shadow=1)
-    s.draw(c, 4.8, 3)
+    s.draw(c, 4, 2.6)
     soft_night(c)
     a = cam.see(0, 1.2, 6)
     c.drawPaint(glow(a[0], a[1], 700, '#ff9a3c', .28))
@@ -461,12 +541,12 @@ def truth(c, t, T, d, w):
 
 
 def itseve(c, t, T, d, w):
-    cam = path(t, (0, (.7, 1.45, 2.0, -9, 1, -3, 1500)), (d, (.25, 1.55, 2.9, -4, 0, 1, 1600)))
+    cam = path(t, (0, (.55, 1.45, 2.0, -7, 1, -2, 1450)), (d, (.2, 1.5, 2.6, -3, 0, 1, 1500)))
     sky(c, cam, 'night', T)
     s = Scene(cam)
     k = back(t, w('Christmas') - .1, w('Christmas') + .2)
-    doorway(s, T, t, hl=lerp((-34, -66), (-8, -94), k), hr=(34, -66), el=1, eyes='sly', mouth='flat', talk=mouth(t, .02, w('Eve', end=True)), brow=1.1, blink=blink(t, .9))
-    s.draw(c, 3.2, 3)
+    doorway(s, T, t, hl=lerp((-30, -43), (-6, -92), k), eyes='wide', pupil=.55, mouth='flat', talk=lips(T), brow=-.6, blink=blink(t, .85), headrot=3 * sin(t * 4), lean=1.5 * k)
+    s.draw(c, 3.4, 3)
     soft_night(c)
     a = cam.see(0, 1.2, 6)
     c.drawPaint(glow(a[0], a[1], 900, '#ff9a3c', .26))
@@ -475,49 +555,56 @@ def itseve(c, t, T, d, w):
 
 def noshoot(c, t, T, d, w):
     n = w('no')
-    k = back(t, n - .12, n + .1)
-    cam = path(t, (0, (-.4, .95, 2.1, 5, 7, 3, 1450)), (n, (-.2, 1.1, 2.6, 3, 5, 0, 1500)), (n + .2, (-.05, 1.15, 3.1, 0, 6, -2, 1550)), (d, (0, 1.2, 3.2, 0, 5, -2, 1550)))
+    e = w('here', end=True)
+    k = back(t, n - .15, n + .12) - .55 * ramp(t, e + .05, e + .55)
+    cam = path(t, (0, (-.25, 1.3, 1.5, 2, 1, 2, 1400)), (n + .1, (0, 1.4, 2.1, 0, 1, 0, 1400)), (d, (.05, 1.45, 2.5, 0, 1, -1, 1420)))
     sky(c, cam, 'night', T)
     s = Scene(cam)
-    doorway(s, T, t, hl=(-34, -66), hr=lerp((34, -66), (54, -146), k), er=1, open_hand=(0, 5), eyes='sly' if t < n else 'wide', pupil=.55, mouth='flat', talk=mouth(t, .02, w('here', end=True)), brow=1.6, lean=2 * k)
-    s.draw(c, 3, 3)
+    doorway(s, T, t, hr=lerp((30, -43), (56, -138), k), er=1, open_hand=(0, 5), eyes='wide', pupil=.55, mouth='flat', talk=lips(T), brow=-1.3, look=(.7 * sin(t * 2.4), 0), headrot=4 * sin(t * 5) * (t < e), lean=2 * k)
+    low = ramp(t, e - .1, e + .55)      # the rifles go down
+    for x, z, who in ((-.92, 4.6, 'de2'), (1.05, 4.7, 'de1')):
+        s.actor(x, 0, z, lambda c, who=who, x=x: back_view(c, who, T + x, aim=lerp(-62, 24, low)), shadow=1)
+    s.draw(c, 3.4, 2.4)
     soft_night(c)
     a = cam.see(0, 1.5, 6)
     c.drawPaint(glow(a[0], a[1], 1000, '#ff9a3c', .26))
-    if t > n - .05:
-        rays(c, a[0], a[1], 230, 1500, 20, T * 1.5, a=.5 * ramp(t, n - .05, n + .1))
     snow(c, T, 80)
 
 
 def guns(c, t, T, d, w):
-    cam = path(t, (0, (-.6, 1.75, .3, 7, -8, -3, 1350)), (d, (.1, 1.15, 1.0, -1, -5, 1, 1400)))
+    cam = path(t, (0, (-.3, 1.6, .5, 4, -6, -2, 1350)), (d, (.05, 1.2, 1.15, 0, -4, 1, 1400)))
     sky(c, cam, 'night', T)
     s = Scene(cam)
-    forest(s, T, 9)
-    a, b = .25, w('guns') - .05
-    u = ramp(t, a, b)
-    v = ramp(t, a + .45, b + .25)
+    forest(s, T, 8.6, True)
+    s.actor(0, 0, 8.3, lambda c: elis(c, T, hl=(-8, -90), hr=(8, -90), eyes='wide', mouth='flat' if t < 2 else 'smile', blink=blink(t, .9)), shadow=1)
+    g = w('guns')
 
     def log_pile(c):
-        for x, y in ((-46, 0), (0, 0), (46, 0), (-23, -30), (23, -30)):
+        for x, y in ((-50, 0), (0, 0), (50, 0), (-25, -30), (25, -30)):
             form(c, box(x - 60, y - 34, 120, 34, 16), '#8a5532', 5)
-        c.drawPath(curve([(-78, -58), (-40, -72), (10, -68), (50, -73), (80, -58), (30, -56), (-30, -57)], True), fill('#ffffff'))
-    s.actor(0, 0, 4.75, log_pile, shadow=.9)
-    for i, (x, q, sd) in enumerate(((-.12, .70, -1), (.1, .74, 1))):
-        s.actor(x, q, 4.7, lambda c, i=i: (c.rotate((-7, 9)[i]), c.scale((-1, 1)[i], 1), rifle(c, '#6a4a30')), 2)
-    for x, k, who, sd in ((-.98, u, 'us1', 1), (.98, v, 'de1', -1)):
-        h = lerp((30, -108), (56, -70), k)
+        c.drawPath(curve([(-82, -58), (-40, -70), (10, -66), (50, -71), (84, -58), (30, -56), (-30, -57)], True), fill('#ffffff'))
+    s.actor(0, 0, 4.85, log_pile, shadow=.9)
+    # each man lays his own rifle down: it stays in his hand until it lies on the wood
+    for x, who, sd, a, y, r in ((-1.0, 'us1', 1, .5, -72, 3), (1.0, 'de1', -1, .85, -80, -5)):
+        k = ramp(t, a, a + 1.15)
+        free = a + 1.2
+        o = ramp(t, free, free + .4)
+        h = lerp((47, -98), (58, y), k)
+        ang = lerp(-66, r, k)
 
-        def man(c, who=who, k=k, sd=sd, h=h):
+        def gun(c, h=h, ang=ang):
+            with at(c, h[0], h[1], 1, ang):
+                c.translate(lerp(8, 26, clamp((ang + 66) / 66)), 0)
+                rifle(c)
+
+        def man(c, who=who, k=k, o=o, h=h, sd=sd, gun=gun, free=free):
             c.scale(sd, 1)
-            with at(c):
-                actor(c, who, T + sd, hl=lerp((-14, -96), (2, -76), k), hr=h, el=1, er=-1, lean=7 * k, look=(.7, .5 * k), eyes='sly', mouth='flat', brow=-.6, blink=blink(t, 1.1 + .4 * (sd < 0)))
+            actor(c, who, T + sd, hl=lerp(lerp((-4, -92), (30, -74), k), (-34, -48), o), hr=lerp(h, (46, -86), o), el=1, er=-1, bob=5 * k * (1 - o), look=(.7, .7 * k * (1 - o)), eyes='wide' if o > .5 else 'sly', mouth='flat' if o < .6 else 'smile', brow=.4,
+                  open_hand=(0, 5 if o > .4 else 0), blink=blink(t, 1.1 + .4 * (sd < 0)), held=None if t >= free else gun)
+        if t >= free:
+            s.actor(x, 0, 4.62, lambda c, gun=gun, sd=sd: (c.scale(sd, 1), gun(c)))
         s.actor(x, 0, 4.6, man, shadow=1)
-        wx, wy = x + sd * lerp(.18, .72, k), lerp(1.05, .80, k)
-        s.actor(wx, wy, 4.5, lambda c, sd=sd, k=k: (c.scale(sd, 1), c.rotate(lerp(-62, 4, k)), rifle(c)), 2)
-    for x, z, who in ((-1.75, 5.7, 'us2'), (1.8, 5.8, 'de2')):
-        s.actor(x, 0, z, lambda c, who=who, x=x: actor(c, who, T + x, eyes='sly', look=(-.6 * x / abs(x), .2), mouth='flat', blink=blink(t, .8)), shadow=1)
-    s.draw(c, 3.7, 3)
+    s.draw(c, 3.7, 2.4)
     soft_night(c)
     c.drawPaint(glow(W / 2, 1000, 800, '#ff9a3c', .22))
     snow(c, T, 80, 30)
@@ -534,60 +621,82 @@ def chicken(c, t):
 
 
 def dinner(c, t, T, d, w):
-    k = w('share')
-    cam = path(t, (0, (.0, 1.75, 1.7, 0, -13, -3, 1300)), (k, (.1, 2.5, .0, 0, -17, 0, 1250)), (d, (-.05, 2.75, -.7, 0, -17, 1, 1300)))
+    cam = path(t, (0, (.25, 2.75, .2, -2, -15, 2, 1300)), (d, (-.05, 2.5, .4, 0, -14, -1, 1330)))
     s = Scene(cam)
-    inside(s, T)
-    eat = lambda i: .5 + .5 * sin(t * 4 + i * 1.7)
-    for i, (x, y, z, who) in enumerate(((-.95, .5, 5.5, 'us1'), (0, .55, 5.6, 'de3'), (.95, .5, 5.5, 'us2'))):
-        s.actor(x, y, z, lambda c, who=who, i=i: actor(c, who, T + i, legs=False, hl=(-26, -78), hr=lerp((28, -76), (16, -122), eat(i) * (i != 1)), eyes='wide' if i == 1 else 'sly', look=((.8, -.5, -.8)[i], .3), mouth='smile', blink=blink(t, .4 + i * .6)))
-    for i, (x, z, who) in enumerate(((-1.55, 4.5, 'de2'), (1.55, 4.5, 'us3'))):
-        s.actor(x, .18, z, lambda c, who=who, i=i: actor(c, who, T + i * 2, legs=False, hl=(-28, -80), hr=(28, -80), eyes='sly', look=((1, -1)[i], .3), mouth='smile', talk=mouth(t, 1.2 + i * .7, 1.8 + i * .7), blink=blink(t, 1.0 + i)))
-    dd = table(s, 0, 4.1, 1.15, .92)
-    on_table(s, dd, 0, 4.1, lambda c: c.drawPath(oval(0, 0, 90), glow(0, 0, 90, '#ffd98a', .5)), .925)
-    stand_table(s, dd, .0, 4.15, lambda c: chicken(c, T))
-    for x in (-.62, .68):
-        stand_table(s, dd, x, 4.3, lambda c: candle(c, T))
-    for x, z in ((-.75, 3.7), (.75, 3.7), (-.25, 3.4), (.3, 3.4)):
-        stand_table(s, dd, x, z, lambda c: (form(c, oval(0, 0, 17, 5), '#e9eef6', 3), c.drawPath(oval(0, -3, 9, 4), fill('#e0b060'))))
-    for x, who in ((-.98, 'de1'), (1.0, 'de4')):
-        s.actor(x, -.12, 3.0, lambda c, who=who, x=x: back_view(c, who, T + x, False, 1.5 * sin(t * 3 + x), True))
-    s.draw(c, 4.6, 2.4)
+    inside(s, T, 'ww')
+    pas = ramp(t, .5, 1.25)             # a German hands the bowl to an American
+    bowl = lambda c: (form(c, curve([(-20, -8), (20, -8), (13, 7), (-13, 7)], True), '#5a8ab0', 4), [c.drawPath(oval(x, -11, 7), fill('#f0cf7a')) for x in (-10, 0, 10)])
+    seat = [('us1', -.58, .72, 5.6), ('de3', .58, .72, 5.6), ('us2', -1.3, .3, 5.0), ('de4', 1.3, .3, 5.0), ('us3', -1.25, -.5, 4.1), ('de1', 1.25, -.5, 4.1), ('de2', 0, 1.27, 6.2)]
+    for i, (who, x, y, z) in enumerate(seat):
+        sd = 1 if x <= 0 else -1
+        e = .5 + .5 * sin(t * 4.2 + i * 1.7)
+        spoon = lerp((24, -80), (14, -121), e)
+
+        def man(c, who=who, i=i, sd=sd, e=e, spoon=spoon):
+            c.scale(sd, 1)
+            k = dict(hl=(-24, -80), hr=spoon, er=-1)
+            if who == 'de3':
+                k = dict(hl=(-18, -80), hr=lerp((26, -86), (58, -92), pas), er=1) if t < 1.3 else dict(hl=(-18, -80), hr=(28, -80))
+            if who == 'us1':
+                k = dict(hl=(-18, -80), hr=lerp((26, -80), (50, -90), pas), er=1)
+            hold = k['hr'] == spoon
+            actor(c, who, T + i, legs=False, eyes='wide' if who in ('de3', 'us1', 'us3') else 'sly', look=(.6, .35), mouth='smile' if t > .3 + i * .12 else 'flat', blink=blink(t, .4 + i * .31), headrot=3 * sin(t * 2 + i), **k,
+                  held=(lambda c: c.drawPath(poly((spoon[0] - 2, spoon[1] - 12), (spoon[0] + 3, spoon[1] + 8), close=False), pen(4, '#dfe6f0'))) if hold else None)
+        s.actor(x, y, z, man)
+    dd = table(s, 0, 4.35, 1.02, .92)
+    on_table(s, dd, 0, 4.35, lambda c: c.drawPath(oval(0, 0, 80), glow(0, 0, 80, '#ffd98a', .5)), .925)
+    stand_table(s, dd, .0, 4.2, lambda c: chicken(c, T))
+    for x in (-.68, .7):
+        stand_table(s, dd, x, 4.35, lambda c: candle(c, T))
+    for x, z in ((-.66, 3.85), (.66, 3.85), (-.22, 3.62), (.24, 3.62)):
+        stand_table(s, dd, x, z, lambda c: (form(c, oval(0, 0, 15, 5), '#e9eef6', 3), c.drawPath(oval(0, -3, 8, 4), fill('#e0b060'))))
+    s.actor(lerp(.12, -.1, ramp(t, .85, 1.4)), 1.62, 5.45, bowl)
+    s.draw(c, 4.2, 1.2)
     light(c, 'lamp')
     motes(c, T)
 
 
 def medic(c, t, T, d, w):
     m = w('treats') - .2
-    cam = path(t, (0, (.75, 1.5, .5, 0, -6, 3, 1350)), (m, (.1, 1.25, .85, 0, -6, 0, 1400)), (d, (-.12, 1.15, 1.05, 0, -5, -2, 1420)))
+    cam = path(t, (0, (.12, 1.4, .1, 0, -6, 2, 1350)), (m, (0, 1.25, .75, 0, -6, 0, 1400)), (d, (-.0, 1.18, .95, 0, -5, -1, 1400)))
     s = Scene(cam)
     inside(s, T)
-    pain = t < w('treats') + .3
+    q = w('treats')
+    pain = t < q + .1
+    calm = ramp(t, q + .1, q + .9)
+    US_ = CAST['us3']['top']
+
+    def leg(c, *p):                     # trouser leg with an outline
+        c.drawPath(curve(p), pen(25))
+        c.drawPath(curve(p), pen(15, dark(US_, .15)))
 
     def patient(c):
-        form(c, box(-36, -60, 62, 60, 5), '#7a4428', 5)
-        c.drawPath(poly((-4, -58), (22, -54), (20, -3), (32, -3), close=False), pen(9))
-        form(c, box(74, -44, 40, 44, 5), '#8a5532', 5)
-        c.drawPath(poly((6, -60), (50, -58), (104, -52), (108, -66), close=False), pen(9.5))
-        actor(c, 'us3', T, legs=False, hl=(-34, -62), hr=(24, -64), eyes='squint' if pain else 'wide', mouth='grit' if pain else 'smile', look=(.8, .4), sweat=3 * pain, lean=-4, blink=blink(t, 3.0))
-        n = 1 + int(clamp((t - .3) / (d - .8)) * 6)
-        for i in range(n):
-            form(c, box(52 + i * 5, -70, 9, 26, 3), '#fff8ee', 2.6, .1)
+        form(c, box(-36, -58, 62, 58, 5), '#7a4428', 5)
+        leg(c, (-6, -58), (22, -54), (24, -30), (22, -10))
+        form(c, box(10, -11, 32, 13, 5), '#4a3020', 4)
+        form(c, box(78, -42, 40, 42, 5), '#8a5532', 5)
+        leg(c, (6, -62), (50, -61), (98, -54))
+        form(c, box(97, -78, 15, 33, 5), '#4a3020', 4)
+        actor(c, 'us3', T, legs=False, hl=(-31, -64), hr=(31, -76), eyes='squint' if pain and sin(t * 5) > -.3 else 'wide', mouth='grit' if pain else 'small' if calm < .7 else 'smile', look=(.8, .5), brow=1.4 * (1 - calm), sweat=2 * pain, lean=-5 + 4 * calm, blink=blink(t, 2.7))
+        n = int(clamp((t - m) / (d - m - .5)) * 7)
         if n < 4:
-            c.drawPath(oval(66, -57, 7), fill('#e0303a', .9))
-    s.actor(-.75, 0, 4.4, patient, shadow=1.2)
+            c.drawPath(oval(66, -61, 8, 7), fill('#d8303a', .9))
+        for i in range(n):
+            form(c, box(47 + i * 5, -75, 9, 29, 3), '#fff8ee', 2.6, .1)
+    s.actor(-.72, 0, 4.4, patient, shadow=1.2)
 
     def doc(c):
         g = t * 7
+        u = ramp(t, m - .35, m)
         c.drawPath(poly((-8, -40), (-28, -30), (-26, 0), (-38, 0), close=False), pen(9))
         c.drawPath(poly((10, -40), (20, -4), (48, -2), close=False), pen(9))
-        with at(c, 0, 28):
-            hx, hy = -50 + 9 * cos(g), -88 + 13 * sin(g)
-            actor(c, 'de3', T + 1, legs=False, hl=(hx, hy), hr=(-30 + 5 * sin(g), -84), el=1, er=1, lean=-7, eyes='sly', look=(-1, .7), mouth='flat', blink=blink(t, 1.2, 2.6),
-                  held=lambda c: form(c, oval(hx, hy, 11), '#fff8ee', 3.4))
-    s.actor(.72, 0, 4.25, doc, shadow=1)
-    s.actor(1.6, 0, 5.9, lambda c: elis(c, T, hl=(-10, -92), hr=(10, -92), el=1, er=-1, eyes='wide', look=(-.7, .3), mouth='smile', blink=blink(t, 1.8)), shadow=1)
-    s.draw(c, 3.1, 3)
+        with at(c, 0, 28 - 10 * (1 - u)):
+            hx, hy = lerp((-14, -86), (-52 + 8 * cos(g), -94 + 13 * sin(g)), u)
+            actor(c, 'de3', T + 1, legs=False, hl=(hx, hy), hr=lerp((8, -84), (-34 + 5 * sin(g), -86), u), el=1, er=1, lean=lerp(0, -7, u), eyes='wide' if t < m else 'sly', look=(-1, lerp(-.2, .7, u)), mouth='flat' if calm < .8 else 'smile', brow=.6, blink=blink(t, .9, 2.6), headrot=-6 * (1 - u),
+                  held=lambda c: form(c, oval(hx, hy - 6, 11), '#fff8ee', 3.4))
+    s.actor(.78, 0, 4.25, doc, shadow=1)
+    s.actor(-.06, 0, 6.5, lambda c: elis(c, T, hl=(-10, -92), hr=(10, -92), eyes='wide', look=(0, .4), mouth='flat' if calm < .5 else 'smile', brow=1 - calm, blink=blink(t, 1.8)), shadow=1)
+    s.draw(c, 3.3, 2.4)
     light(c, 'lamp')
     motes(c, T)
 
@@ -596,35 +705,68 @@ def dawn(c, cam, T):
     sky(c, cam, 'sunset', T)
 
 
+def clasp(c, y=0.):
+    """two right hands, clearly five fingers each"""
+    with at(c, 0, y, 1.25):
+        for sd, cc in ((-1, CAST['us1']['top']), (1, CAST['de1']['top'])):
+            c.drawPath(poly((sd * 30, 3), (sd * 14, 0), close=False), pen(17))
+            c.drawPath(poly((sd * 30, 3), (sd * 17, 1), close=False), pen(10, cc))
+        form(c, curve([(-15, -8), (4, -10), (15, -3), (13, 8), (-4, 10), (-15, 7)], True), SKIN, 3.2, .15)
+        for i in range(4):
+            form(c, box(-9 + i * .8, -7 + i * 4.3, 13 - i, 4.6, 2.3), SKIN, 1.9, .1)
+        c.drawPath(curve([(14, -6), (5, -13), (-4, -10)]), pen(7.4))
+        c.drawPath(curve([(13, -6), (5, -12.6), (-4, -10)]), pen(3.6, SKIN))
+
+
 def shake(c, t, T, d, w):
     k = w('shake')
-    cam = path(t, (0, (-.5, 2.3, -.6, 4, -4, -3, 1300)), (k, (0, 1.5, 1.35, 0, -2, 0, 1450)), (d, (.05, 1.4, 1.8, 0, -3, 1, 1500)))
+    cam = path(t, (0, (-.4, 2.1, -.4, 3, -5, -2, 1300)), (k, (0, 1.4, 1.2, 0, -3, 0, 1420)), (d, (.0, 1.3, 1.65, 0, -3, 1, 1450)))
     dawn(c, cam, T)
     s = Scene(cam)
     forest(s, T, 10, morning=True)
-    u = back(t, k - .3, k)
-    y = 6 * sin((t - k) * 15) * (t > k)
-    s.actor(-.62, 0, 4.7, lambda c: actor(c, 'us1', T, hl=(-34, -64), hr=lerp((34, -64), (62, -92 + y), u), er=1, eyes='sly', look=(.9, 0), mouth='smile' if t > k else 'flat', lean=3 * u, blink=blink(t, .7)), shadow=1)
-    s.actor(.62, 0, 4.72, lambda c: actor(c, 'de1', T + 1, hr=(34, -64), hl=lerp((-34, -64), (-62, -92 + y), u), el=-1, eyes='sly', look=(-.9, 0), mouth='smile' if t > k else 'flat', lean=-3 * u, blink=blink(t, 1.2)), shadow=1)
+    u = ramp(t, k - .35, k)
+    y = 7 * sin((t - k) * 13) * (t > k)
+    s.actor(-.68, 0, 4.7, lambda c: actor(c, 'us1', T, hr=lerp((30, -43), (56, -86 + y), u), er=-1, eyes='wide', look=(.9, 0), mouth='smile' if t > k - .1 else 'flat', lean=4 * u, headrot=4 * u, blink=blink(t, .6)), shadow=1)
+    s.actor(.68, 0, 4.72, lambda c: actor(c, 'de1', T + 1, hl=lerp((-30, -43), (-56, -86 + y), u), el=1, eyes='wide', look=(-.9, 0), mouth='smile' if t > k + .1 else 'flat', lean=-4 * u, headrot=-4 * u, blink=blink(t, .8)), shadow=1)
+    if u > .97:
+        s.actor(0, .88, 4.6, lambda c: clasp(c, y), 2)
     for x, z, who in ((-1.6, 6.3, 'us2'), (1.65, 6.4, 'de2')):
-        s.actor(x, 0, z, lambda c, who=who, x=x: actor(c, who, T + x, eyes='sly', mouth='smile', look=(-x / 2, 0)), shadow=1)
-    s.draw(c, 3.2, 3)
+        s.actor(x, 0, z, lambda c, who=who, x=x: actor(c, who, T + x, eyes='sly', mouth='smile', look=(-x / 2, 0), headrot=3 * sin(t * 4 + x)), shadow=1)
+    s.draw(c, 3.2, 2.6)
     light(c, 'day')
     c.drawPaint(glow(W / 2, 500, 1100, '#ffb070', .25))
     snow(c, T, 26, 10, .8)
 
 
 def apart(c, t, T, d, w):
-    cam = path(t, (0, (0, 1.5, 1.2, 0, 0, 0, 1350)), (d, (0, 3.2, -1.6, 0, -4, 0, 1300)))
+    cam = path(t, (0, (0, 1.9, -1.0, 0, -3, 0, 1330)), (d, (0, 3.0, -2.9, 0, -5, 0, 1300)))
     dawn(c, cam, T)
     s = Scene(cam)
     forest(s, T, 9.5, morning=True)
-    s.actor(0, 0, 9.0, lambda c: elis(c, T, hr=(44 + 6 * sin(t * 9), -148), er=1, open_hand=(0, 4), mouth='smile'), shadow=1)
-    g = .85 * t
-    for i, (x, z, who) in enumerate(((-.5, 5.0, 'us1'), (-1.25, 5.4, 'us3'), (-1.95, 5.0, 'us2'), (.5, 5.0, 'de1'), (1.2, 5.5, 'de2'), (1.85, 5.0, 'de3'), (2.4, 5.6, 'de4'))):
-        sd = -1 if x < 0 else 1
-        s.actor(x + sd * g, 0, z, lambda c, who=who, sd=sd, i=i: (c.scale(sd, 1), actor(c, who, T + i, walk=t * 7 + i, lean=4, hl=(-24 + 12 * sin(t * 7 + i), -62), hr=(26 - 12 * sin(t * 7 + i), -62) if i not in (0, 3) else (40, -150), eyes='sly', mouth='smile', look=(.5, 0))), shadow=1)
-    s.draw(c, 6, 2)
+    s.actor(-.12, 0, 9.0, lambda c: elis(c, T, hr=(44 + 6 * sin(t * 9), -148), er=1, open_hand=(0, 5), mouth='smile', eyes='wide'), shadow=1)
+    s.actor(.5, 0, 8.95, lambda c: (c.scale(.72, .72), actor(c, 'fritz', T, hr=(48 + 7 * sin(t * 9 + 1), -146), er=1, open_hand=(0, 5), mouth='smile', eyes='wide')), shadow=.7)
+    g = .42 * t
+    a = t * 6
+
+    def step(c, who, sd, i, **k):
+        c.scale(sd, 1)
+        actor(c, who, T + i, walk=a + i * 1.3, lean=4, **{**dict(hl=(-24 + 14 * sin(a + i * 1.3), -46), hr=(24 - 14 * sin(a + i * 1.3), -46), eyes='sly', mouth='smile', look=(.5, 0)), **k})
+    # the wounded man is carried by his two friends
+    for x, z, who, i in ((-1.92, 5.0, 'us1', 0), (-.42, 5.0, 'us2', 1)):
+        s.actor(x - g, 0, z, lambda c, who=who, i=i: step(c, who, -1, i, hl=(-26, -50) if i == 0 else (24, -54), hr=(-20, -50) if i == 0 else (30, -54), er=1), shadow=1)
+
+    def stretcher(c):
+        b = 2.5 * sin(a * 2)
+        c.translate(0, b)
+        with at(c, -62, -9, .66, 90):
+            _actor(c, 'us3', T, None, (-24, -62), (52, -138 + 5 * sin(t * 9)), er=1, open_hand=(0, 5), eyes='wide', mouth='smile', headrot=-52)
+        form(c, curve([(-66, 0), (0, 5), (66, 0), (62, 17), (0, 24), (-62, 17)], True), '#fdf8ee', 4.4)
+        c.drawPath(poly((-86, 0), (86, 0), close=False), pen(9))
+        c.drawPath(poly((-85, 0), (85, 0), close=False), pen(4, '#b07a46'))
+    s.actor(-1.17 - g, .56, 4.95, stretcher)
+    for i, (x, z, who) in enumerate(((.42, 5.0, 'de3'), (1.03, 5.3, 'de2'), (1.63, 5.0, 'de4'), (2.25, 5.3, 'de1'))):
+        s.actor(x + g, 0, z, lambda c, who=who, i=i: step(c, who, 1, i, **(dict(hl=(-62, -146 + 5 * sin(t * 9)), el=-1, look=(-.8, 0), open_hand=(5, 0), headrot=-5) if i == 0 else {})), shadow=1)
+    s.draw(c, 6, 1.6)
     light(c, 'day')
     c.drawPaint(glow(W / 2, 560, 1200, '#ffb070', .28))
     snow(c, T, 26, 10, .8)
@@ -632,7 +774,7 @@ def apart(c, t, T, d, w):
 
 @functools.lru_cache(None)
 def home_wall():
-    w, h = 7 * PX, 3.2 * PX
+    w, h = 7 * PX, 4.7 * PX
 
     def fn(c):
         c.drawPaint(grad((0, 0), (0, h), ['#8cc0b4', '#a8d4c4']))
@@ -655,18 +797,25 @@ def home_wall():
 
 def home(s):
     s.plane(planks(7, 9, '#c89a66', .3), (-3.5, 0, 7), (1, 0, 0), (0, 0, -1), 7, 9, 0)
-    s.plane(home_wall(), (-3.5, 3.2, 7), (1, 0, 0), (0, -1, 0), 7, 3.2, .3)
+    s.plane(home_wall(), (-3.5, 4.7, 7), (1, 0, 0), (0, -1, 0), 7, 4.7, .3)
     for x, a in ((-3.5, 1), (3.5, -1)):
-        s.plane(planks(9, 3.2, '#9cccbc', 3.3, 2, False), (x, 3.2, -2 if a > 0 else 7), (0, 0, a), (0, -1, 0), 9, 3.2, .3)
-    s.plane(planks(9, 7, '#e8e2d4', 7.5, 2, False), (-3.5, 3.2, -2), (0, 0, 1), (1, 0, 0), 9, 7, .2)
+        s.plane(planks(9, 4.7, '#9cccbc', 4.8, 2, False), (x, 4.7, -2 if a > 0 else 7), (0, 0, a), (0, -1, 0), 9, 4.7, .3)
+    s.plane(planks(9, 7, '#e8e2d4', 7.5, 2, False), (-3.5, 4.7, -2), (0, 0, 1), (1, 0, 0), 9, 7, .2)
 
 
-def ralph(c, t, **k):
+def ralph(c, t, young=0., **k):
     """the old soldier in his armchair"""
     form(c, box(-48, -128, 96, 108, 22), '#3f6a8c', 6)
     c.drawPath(poly((-12, -56), (-17, -30), (-18, -3), (-30, -3), close=False), pen(9))
     c.drawPath(poly((12, -56), (17, -30), (18, -3), (30, -3), close=False), pen(9))
-    actor(c, 'ralph', t, legs=False, **k)
+    def helmet(c):
+        if young > 0:
+            c.saveLayer(None, skia.Paint(Alphaf=young))
+            with at(c, 0, -156 + sin(t * 2.6) * 1.2, 1, k.get('headrot', 0)):
+                c.drawPath(oval(0, -18, 95), glow(0, -18, 95, '#ffd98a', .55))
+                hat(c, CAST['us1'])
+            c.restore()
+    actor(c, 'ralph', t, legs=False, held=helmet, **k)
     form(c, curve([(-34, -70), (0, -76), (34, -70), (38, -34), (0, -28), (-38, -34)], True), '#c8463c', 5)
     for x in (-18, 0, 18):
         c.drawPath(poly((x, -73), (x * 1.15, -31), close=False), pen(3, '#ffd98a'))
@@ -676,72 +825,85 @@ def ralph(c, t, **k):
 
 def later(c, t, T, d, w):
     f = w('found')
-    cam = path(t, (0, (-1.4, 1.5, .8, 3, -2, -3, 1350)), (f, (-.3, 1.45, 1.0, 1, -3, 0, 1400)), (d, (.05, 1.4, 1.35, 0, -3, 1, 1450)))
+    cam = path(t, (0, (-.75, 1.45, .75, 0, -4, -2, 1350)), (f, (-.1, 1.42, .95, 0, -4, 0, 1380)), (d, (.02, 1.4, 1.45, 0, -3, 1, 1430)))
     s = Scene(cam)
     home(s)
-    x = lerp(-2.3, -.72, ramp(t, 0, f))
+    x = lerp(-2.0, -.68, ramp(t, 0, f))
     go = t < f - .1
     n = back(t, f, f + .3)
-    s.actor(x, 0, 4.8, lambda c: actor(c, 'fritz96', T, walk=t * 6.5 if go else None, hl=(-30, -64), hr=lerp((30, -66), (50, -104), n), er=1, eyes='wide' if t > f else 'sly', look=(.8, .2), mouth='smile', blink=blink(t, .8, 2.9), lean=3 * go), shadow=1)
-    s.actor(.8, 0, 4.7, lambda c: ralph(c, T, hl=(-36, -76), hr=(36, -76), eyes='sly' if t < f + .2 else 'wide', look=(-.8, -.1), mouth='flat' if t < f + .3 else 'smile', brow=.8 * n, headrot=-5 * n, blink=blink(t, 1.2, f + .1)), shadow=1.1)
-    s.draw(c, 3.6, 3)
+    s.actor(x, 0, 4.8, lambda c: actor(c, 'fritz96', T, walk=t * 6.5 if go else None, hl=(-24 + 13 * sin(t * 6.5) * go, -46), hr=lerp((24 - 13 * sin(t * 6.5) * go, -46), (50, -88), n), er=-1, eyes='wide', look=(.9, .1), mouth='flat' if t < f else 'smile', brow=1, blink=blink(t, .8, 2.6), lean=3 * go, headrot=4 * n), shadow=1)
+    old = ramp(t, f + .15, f + .45) * (1 - ramp(t, d - .75, d - .3))   # for a moment we see the young soldier again
+    s.actor(.66, 0, 4.7, lambda c: ralph(c, T, old, hl=(-36, -76), hr=(36, -76), eyes='sly' if t < f + .1 else 'wide', look=(-.5, 0), mouth='flat' if t < f + .3 else 'smile', brow=.8 * n, headrot=-5 * n, blink=blink(t, 1.2, f + .1)), shadow=1.1)
+    s.draw(c, 3.6, 2.4)
     light(c, 'day')
     motes(c, T, '#ffffff')
 
 
 def saved(c, t, T, d, w):
     m, e = w('mother'), w('life', end=True)
-    cam = path(t, (0, (.35, 1.45, 1.7, 2, 0, 1, 1500)), (m, (.62, 1.55, 2.4, 2, 3, 0, 1500)), (e, (.72, 1.6, 2.75, 1, 4, -1, 1500)), (d, (.75, 1.62, 2.8, 1, 4, -1, 1500)))
+    cam = path(t, (0, (.05, 1.4, 1.5, 0, -2, 0, 1450)), (m, (.13, 1.42, 1.75, 0, 0, 0, 1460)), (d, (.16, 1.42, 1.95, 0, 1, 0, 1460)))
     s = Scene(cam)
     home(s)
-    s.actor(-.42, 0, 4.9, lambda c: actor(c, 'fritz96', T, hl=(-30, -64), hr=(56, -92), er=1, eyes='wide', look=(.8, .2), mouth='smile', blink=blink(t, 1.0)))
-    s.actor(.8, 0, 4.7, lambda c: ralph(c, T, hl=(-56, -96), hr=(36, -76), el=1, eyes='wide' if t < e else 'closed', look=(-.6, 0), mouth='smile', talk=mouth(t, w('Your') - .02, e) * .8, brow=-.8))
-    s.draw(c, 2.3, 3.5)
+    s.actor(-.46, 0, 4.9, lambda c: actor(c, 'fritz96', T, hr=(62, -90), er=-1, eyes='wide', look=(.9, .1), mouth='smile', brow=1, blink=blink(t, 1.0, 2.4), lean=3, headrot=5))
+    end = ramp(t, e, e + .3)
+    s.actor(.66, 0, 4.7, lambda c: ralph(c, T, hl=(-54, -88), hr=(36, -76), el=1, eyes='wide' if t < e + .12 else 'closed', look=(-.4, 0), mouth='smile', talk=lips(T) * .8 if w('Your') - .05 < t < e else 0, brow=1.1, headrot=-4 - 3 * end))
+    s.draw(c, 2.6, 2.4)
     light(c, 'day')
-    x, y, z = cam.see(.8, 1.62, 4.7)
-    u = clamp((t - m - .3) / 1.4)
+    x, y, z = cam.see(.66, 1.62, 4.7)
+    u = clamp((t - m - .3) / 1.6)
     if u > 0:                           # a tear
         q = cam.f / z / 100
-        drop(c, x - 20 * q, y + (4 + 30 * u) * q, q * .55)
+        drop(c, x - 25 * q, y + (12 + 24 * u) * q, q * .5 * min(1, u * 5))
     k = ramp(t, m - .15, m + .35)       # his memory: the mother in the lit doorway
     if k > 0:
-        with at(c, W / 2, 430, .8 + .2 * k):
-            c.drawPath(oval(0, 0, 420), glow(0, 0, 420, '#ffcf70', .8 * k))
-            n = c.saveLayer(None, skia.Paint(Alphaf=k))
+        with at(c, 300, 330, .72 + .08 * k):
+            c.drawPath(oval(0, 0, 400), glow(0, 0, 400, '#ffcf70', .7 * k))
+            c.saveLayer(None, skia.Paint(Alphaf=k))
             p = oval(0, 0, 250, 265)
-            c.drawPath(p, fill('#ffb04a'))
             c.save()
             c.clipPath(p, True)
             c.drawPaint(grad((0, -260), (0, 260), ['#1c2f78', '#3a55b0']))
             form(c, box(-130, -230, 260, 560), '#ffcf70', 14)
             with at(c, 0, 290, 2.35):
-                elis(c, T, hl=(-34, -66), hr=(44 + 4 * sin(t * 6), -142), er=1, open_hand=(0, 4), eyes='closed' if blink(t, 1.2) else 'sly', mouth='smile')
-            snow(c, T, 1)
+                elis(c, T, hr=(52 + 4 * sin(t * 6), -138), er=1, open_hand=(0, 5), eyes='closed' if blink(t, 1.2) else 'wide', pupil=.55, mouth='smile')
             r = random.Random(2)
             for i in range(26):
                 c.drawPath(oval((r.uniform(-260, 260) + 10 * sin(T + i)), (r.uniform(0, 540) + T * 90) % 540 - 270, r.uniform(3, 7)), fill('#ffffff', .9))
             c.restore()
-            c.drawPath(p, pen(16, '#fff2c8'))
+            c.drawPath(p, pen(14, '#fff2c8'))
             c.restore()
     motes(c, T, '#fff2c8', 40)
+
+
+def after(prev, i, draw):
+    """soft dissolve from shot i (0 = first) into the next one, for a jump in time"""
+    def go(c, t, T, d, w):
+        draw(c, t, T, d, w)
+        if t < .22:
+            import film
+            x = json.loads(pathlib.Path(__file__).with_name('timing.json').read_text())['shots'][i]
+            c.saveLayer(None, skia.Paint(Alphaf=1 - t / .22))
+            prev(c, x['length'] - .001, T, x['length'], film.word_time(x))
+            c.restore()
+    return go
 
 
 K, KW = 'knock.wav', 'wind.wav'
 SHOTS = [
     dict(say='Christmas Eve, 1944.', draw=eve, sfx=[(KW, 0, .32), ('bell', 1.2, .14), ('whoosh', .1, .22)]),
-    dict(say="Three American soldiers are hiding in a German mother's cabin.", draw=hiding, cut='flash', sfx=[('fire', .1, .16), ('whoosh', 'German-.3', .2)]),
+    dict(say="Three American soldiers are hiding in a German mother's cabin.", draw=hiding, sfx=[('fire', .1, .16), ('whoosh', 'German-.3', .2)]),
     dict(say='Then... a', draw=then, cut='whip', sfx=[('whoosh', 0, .3), ('riser', .1, .25)]),
     dict(say='knock.', draw=knock, cut='whip', sfx=[(K, 'knock', .85)]),
-    dict(say='Four German soldiers.', draw=four, cut='flash', sfx=[('boom', 0, .5), ('snowsteps.wav', .1, .35), (KW, 0, .3)]),
+    dict(say='Four German soldiers.', draw=four, sfx=[('boom', 0, .5), ('snowsteps.wav', .1, .35), (KW, 0, .3)]),
     dict(say='Sheltering the enemy means death.', draw=death, cut='whip', sfx=[('whoosh', 0, .3), ('rumble', 0, .3), ('boom', 'death', .65)]),
     dict(say="But Elisabeth Vincken doesn't lie.", draw=truth, sfx=[(KW, 0, .3)]),
     dict(say='"It\'s Christmas Eve.', draw=itseve, sfx=[('bell', 'Eve', .12)]),
-    dict(say='There will be no shooting here."', draw=noshoot, cut='whip', sfx=[('whoosh', 0, .28), ('boom', 'no', .5)]),
+    dict(say='There will be no shooting here."', draw=noshoot, cut='whip', sfx=[('whoosh', 0, .28), ('boom', 'no', .28)]),
     dict(say='Slowly, both sides give up their guns.', draw=guns, sfx=[('snowsteps.wav', 0, .15), ('thud', 'guns-.05', .45), ('thud', 'guns+.25', .4)]),
-    dict(say='Seven enemies share one small table.', draw=dinner, cut='flash', sfx=[('fire', 0, .16), ('sparkle', 'share', .14)]),
+    dict(say='Seven enemies share one small table.', draw=after(guns, 9, dinner), sfx=[('fire', 0, .16), ('sparkle', 'share', .14)]),
     dict(say='A German with medical training even treats a wounded American.', draw=medic, sfx=[('fire', .5, .14), ('flutter', 'treats', .2)]),
-    dict(say='By morning, they shake hands,', draw=shake, cut='flash', sfx=[('bell', .1, .12), ('pop', 'shake', .25)]),
+    dict(say='By morning, they shake hands,', draw=after(medic, 11, shake), sfx=[('bell', .1, .12), ('pop', 'shake', .25)]),
     dict(say='and walk away alive.', draw=apart, sfx=[('snowsteps.wav', 0, .32)]),
-    dict(say='Fifty years later, her son found one of those Americans.', draw=later, cut='flash', sfx=[('whoosh', 0, .3), ('steps', .3, .14), ('sparkle', 'found', .14)]),
+    dict(say='Fifty years later, her son found one of those Americans.', draw=after(apart, 13, later), sfx=[('whoosh', 0, .3), ('steps', .3, .14), ('sparkle', 'found', .14)]),
     dict(say='He said, "Your mother saved my life."', draw=saved, sfx=[('sparkle', 'mother', .16)]),
 ]
