@@ -1,0 +1,5 @@
+out/*
+!out/film.mp4
+voice.wav
+music.wav
+__pycache__/
