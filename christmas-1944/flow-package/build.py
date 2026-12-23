@@ -18,7 +18,12 @@ def lock(ids):
 name = {**{k: v[0] for k, v in CH.items()}, **{g[0]: g[1] for g in GROUPS}, **{k: v[0] for k, v in ENV.items()}, 'P1': PROP[1]}
 
 
-def chars(s): return ' '.join(f'{SHORT[c][0].upper() + SHORT[c][1:]}: {CH[c][2]}.' for c in lock(s['refs']))
+def chars(s):
+    ids = lock(s['refs']) if s['who'] is None else s['who']
+    out = ' '.join(f'{SHORT[c][0].upper() + SHORT[c][1:]}: {CH[c][2]}.' for c in ids)
+    hats = [c for c in ids if c in HAT]
+    if hats: out += (' Every soldier is bareheaded indoors.' if s['env'] == 'E2' else ' Headgear worn: ' + '; '.join(f'{SHORT[c]}, {HAT[c]}' for c in hats) + '.')
+    return out
 def attach(s): return ', '.join(f'{r} ({name[r]})' for r in s['refs'] + [s['env']])
 
 
@@ -34,7 +39,7 @@ def vid(s):
 
 for s in S:
     s['image'], s['video'] = img(s, s['img']), vid(s)
-    s['endp'] = img(s, s['end_img']) if s['end_img'] else ''
+    s['endp'] = img({**s, 'who': []} if s['n'] == 20 else s, 'Use the finished start frame of this scene as the main reference. ' + s['end_img']) if s['end_img'] else ''
     s['att'], s['len'] = attach(s), s['b'] - s['a']
 
 # ---- checks: fail the build rather than publish a wrong plan
@@ -53,14 +58,15 @@ for s in S:
 assert i == len(wt)
 print(len(S), 'scenes; image prompt chars', max(len(s['image']) for s in S), 'video', max(len(s['video']) for s in S))
 
-sheet = lambda c: (f"Character reference sheet on a plain light-grey background. One single character shown five times in one row, identical in every view: full-body front, full-body three-quarter, full-body side, full-body back, and one large head-and-shoulders portrait. Below the row, three small head studies: neutral, worried, quietly moved. {CH[c][0]}: {CH[c][2]}. Relaxed standing pose, arms slightly away from the body, both hands visible with five fingers. Even soft studio light. "
+hat = lambda c: f'Headgear in the full-body views: {HAT[c]}. All head-and-shoulders portraits and head studies are bareheaded. ' if c in HAT else ''
+sheet = lambda c: (f"Character reference sheet on a plain light-grey background. One single character shown five times in one row, identical in every view: full-body front, full-body three-quarter, full-body side, full-body back, and one large head-and-shoulders portrait. Below the row, three small head studies: neutral, worried, quietly moved. {CH[c][0]}: {CH[c][2]}. {hat(c)}Relaxed standing pose, arms slightly away from the body, both hands visible with five fingers. Even soft studio light. "
                    if c not in ('C4', 'C8', 'C10') else
                    f"Character reference sheet on a plain light-grey background. " + {
                     'C4': "One single character shown four times, identical in every view: seated on a wooden stool front, seated three-quarter with the bandaged right leg stretched out, lying propped on one elbow, and one large head-and-shoulders portrait. ",
                     'C8': "Two characters standing side by side, the same pair shown three times: full-body front, full-body three-quarter, full-body back, plus one large portrait of each. ",
                     'C10': "One single character shown four times, identical in every view: seated in an armchair front, seated three-quarter, one large front portrait and one side portrait. "}[c]
-                   + f"{CH[c][0]}: {CH[c][2]}. Both hands visible with five fingers. Even soft studio light. ") + STYLE.replace('Vertical 9:16 composition, faces in the upper two thirds, lower quarter calm and uncluttered. ', 'Wide 16:9 sheet. ')
-gsheet = lambda g: (f"Use the attached character sheets {', '.join(g[2])} for exact design. Group line-up on a plain light-grey background, full bodies, same scale, correct height differences: {g[3]}. " + ' '.join(f'{SHORT[c][0].upper() + SHORT[c][1:]}: {CH[c][2]}.' for c in g[2]) + ' Even soft studio light. ' + STYLE.replace('Vertical 9:16 composition, faces in the upper two thirds, lower quarter calm and uncluttered. ', 'Wide 16:9 sheet. '))
+                   + f"{CH[c][0]}: {CH[c][2]}. {hat(c)}Both hands visible with five fingers. Even soft studio light. ") + STYLE.replace('Vertical 9:16 composition, faces in the upper two thirds, lower quarter calm and uncluttered. ', 'Wide 16:9 sheet. ')
+gsheet = lambda g: (f"Use the attached character sheets {', '.join(g[2])} for exact design. Group line-up on a plain light-grey background, full bodies, same scale, correct height differences: {g[3]}. " + ' '.join(f'{SHORT[c][0].upper() + SHORT[c][1:]}: {CH[c][2]}.' for c in g[2]) + (' Headgear: ' + '; '.join(f'{SHORT[c]}, {HAT[c]}' for c in g[2] if c in HAT) + '.' if g[0] != 'G3' else '') + ' Even soft studio light. ' + STYLE.replace('Vertical 9:16 composition, faces in the upper two thirds, lower quarter calm and uncluttered. ', 'Wide 16:9 sheet. '))
 envp = lambda k: ('Use the attached E1 image as the exact building and clearing. ' if k == 'E3' else '') + ENV[k][1] + ' ' + STYLE.replace('realistic adult proportions about seven heads tall, natural hands with five fingers, small expressive eyes with visible irises, restrained believable emotion, ', '').replace('faces in the upper two thirds, ', '').replace('Plain unmarked uniforms, no', 'No')
 
 FACTS = [
@@ -85,7 +91,7 @@ QC = [
  ('Continuity', 'Americans stay on the left and Germans on the right. The wounded man never stands. The compass passes from scene 16 to 19 and 20.'),
  ('Lip sync', 'Nobody speaks on screen. Spoken lines play on listeners, gestures and closed-mouth close-ups, so a male narrator never fights a female mouth.'),
  ('Flashes', 'Every white flash is gone. Dissolves are used only for time jumps and the entry to dinner.'),
- ('Improved during review', 'Scene 2 first showed all four soldiers and spoiled the reveal, so it is now one boot. Scene 11 first had her push a rifle down, which no account describes, so she lowers her palm. The medical line became two scenes, because one shot could not show both the choice and the care.'),
+ ('Improved during review', 'Scene 2 first showed all four soldiers and spoiled the reveal, so it is now one boot. Scene 11 first had her push a rifle down, which no account describes, so she lowers her palm. Prompts no longer describe anyone who is out of frame, and headgear is set per scene: worn outdoors, off indoors. The medical line became two scenes, because one shot could not show both the choice and the care.'),
  ('Hardest shots', 'Scenes 13 and 17 have the most people. Plan several attempts. If counting fails in 13, generate the table with the two sides separately and combine them in the image editor.'),
 ]
 
@@ -107,8 +113,8 @@ grp = ''.join(f'<details class=c><summary><b>{g[0]} {g[1]}</b><span class=n>Made
 env = ''.join(f'<details class=c><summary><b>{k} {e(v[0])}</b></summary>{box("Location prompt", envp(k), "s" + k)}</details>' for k, v in ENV.items()) + f'<details class=c><summary><b>P1 The compass</b><span class=n>The object that links 1944 to 1996.</span></summary>{box("Prop prompt", PROP[2] + " " + STYLE.split("Vertical")[0].replace("realistic adult proportions about seven heads tall, natural hands with five fingers, small expressive eyes with visible irises, restrained believable emotion, ", ""), "sP1")}</details>'
 rows = lambda s: ''.join(f'<div><dt>{a}</dt><dd>{e(b)}</dd></div>' for a, b in (('Purpose', s['purpose']), ('Replaces', s['fix']), ('Character movement', s['act']), ('Facial expression', s['face']), ('Body movement', s['body']), ('Camera', s['cam']), ('Environment', s['envm']), ('Light and mood', s['light']), ('Sound', s['sfx']), ('Transition out', s['trans'])))
 scn = ''.join(f'''<article id="scene-{s['n']}"><header><span class=no>{s['n']}</span><div><h3>{e(s['title'])}</h3><p class=vo>{e(s['vo'])}</p></div>
-<p class=t><b>{s['len'] / FPS:.2f} s</b> {s['len']} frames<br>{tc(s['a'])} to {tc(s['b'])}<br>Generate {s['gen']} s</p></header>
-<p class=at><b>Attach</b> {e(s['att'])}</p>
+<p class=t><b>{s['len'] / FPS:.2f} s</b><span>{s['len']} frames</span><span>{tc(s['a'])} to {tc(s['b'])}</span><span>Generate {s['gen']} s</span></p></header>
+<p class=at><b>Attach</b> {e(s['att'])}{'. For the end frame, also attach the finished start frame.' if s['endp'] else ''}</p>
 {box("Image prompt" + (" (start frame)" if s['endp'] else ""), s['image'], f"i{s['n']}")}{box("End frame image prompt", s['endp'], f"e{s['n']}") if s['endp'] else ""}{box("Frame-to-Video prompt", s['video'], f"v{s['n']}")}
 <details class=d><summary>Direction notes and sound</summary><dl>{rows(s)}</dl></details></article>''' for s in S)
 tl = json.dumps([dict(n=s['n'], a=s['a'], b=s['b'], t=s['title'], v=s['vo']) for s in S])
