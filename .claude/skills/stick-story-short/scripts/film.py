@@ -2,11 +2,13 @@
 
   check             are Python packages and ffmpeg installed?
   new PROJECT       make a project folder with the complete sample story.py
+  new3d PROJECT     the same with real 3D sets (three.js): story.py + the folder film3d
   voice PROJECT     narration in one take + the time of every word -> voice.wav, timing.json
                     (own recording: put own_voice.wav / .mp3 / .m4a into the project first)
   sheet PROJECT     one picture with 3 frames from every shot -> out/sheet.png   (look at this before rendering)
                     or exact film times: sheet PROJECT 1.5 4.2 9
   render PROJECT    pictures + captions + voice + music + effects -> out/film.mp4
+  (sheet and render use the 3D engine when the project has a folder film3d)
 """
 import asyncio
 import importlib.util
@@ -77,6 +79,8 @@ def check():
         have = shutil.which(x) is not None
         ok &= have
         print('OK     ' if have else 'MISSING', x, '' if have else '-> Windows: winget install Gyan.FFmpeg | Mac: brew install ffmpeg | Linux: sudo apt install ffmpeg (then open a new terminal)')
+    three = shutil.which('node') and shutil.which('npm')
+    print('OK     ' if three else 'MISSING', 'Node.js (only for 3D films)', '' if three else '-> https://nodejs.org')
     print('Ready.' if ok else 'Install what is missing, then run check again.')
     sys.exit(0 if ok else 1)
 
@@ -87,6 +91,32 @@ def new(p):
     p.mkdir(parents=True, exist_ok=True)
     shutil.copy(HERE.parent / 'assets' / 'sample_story.py', p / 'story.py')
     print('Created', p / 'story.py')
+
+
+def new3d(p):
+    if (p / 'story.py').exists() or (p / 'film3d').exists():
+        raise SystemExit(f'{p} already has a film, nothing changed.')
+    if not (shutil.which('node') and shutil.which('npm')):
+        raise SystemExit('3D films need Node.js: https://nodejs.org')
+    A = HERE.parent / 'assets'
+    p.mkdir(parents=True, exist_ok=True)
+    shutil.copy(A / 'sample_story3d.py', p / 'story.py')
+    shutil.copytree(A / 'film3d', p / 'film3d')
+    if not (p / '.gitignore').exists():
+        (p / '.gitignore').write_text('out/\nnode_modules/\n*.wav\n*.mp3\n__pycache__/\n', 'utf-8')
+    print('Installing three.js ...', flush=True)
+    sh(shutil.which('npm'), 'install', '--no-audit', '--no-fund', cwd=p / 'film3d')
+    if subprocess.run(['node', '-e', "require('playwright')"], cwd=p / 'film3d', capture_output=True).returncode:
+        print('Playwright is missing. In', p / 'film3d', 'run:  npm install playwright  and  npx playwright install chromium')
+    print('Created', p / 'story.py', 'and', p / 'film3d')
+
+
+def node(p, *a):
+    d = p / 'film3d'
+    if not (d / 'node_modules').exists():
+        sh(shutil.which('npm') or 'npm', 'install', '--no-audit', '--no-fund', cwd=d)
+    if subprocess.run(['node', 'film3d.js', *map(str, a)], cwd=d).returncode:
+        raise SystemExit('The 3D engine stopped, see the message above.')
 
 
 async def speak(m, say, out):
@@ -227,9 +257,14 @@ def frame(m, T, t):
 
 
 def sheet(p, m, T, times):
-    import skia
+    d3 = (p / 'film3d').exists()
     if not times:
-        times = [x['start'] + x['length'] * k for x in T['shots'] for k in (.08, .5, .92)]
+        times = [x['start'] + x['length'] * k for x in T['shots'] for k in ((.35, .85) if d3 else (.08, .5, .92))]
+    if d3:
+        (p / 'out').mkdir(exist_ok=True)
+        node(p, 'sheet', p / 'out' / 'sheet.png', 240 if len(times) > 6 else 480, *(f'{t:.3f}' for t in times))
+        return print('Wrote', p / 'out' / 'sheet.png', '| times', ' '.join(f'{t:.1f}' for t in times))
+    import skia
     n = 6
     out = skia.Surface(n * 324, 576 * math.ceil(len(times) / n))
     c = out.getCanvas()
@@ -256,6 +291,8 @@ def render(p, m, T):
     o.mkdir(exist_ok=True)
     total = round(T['length'] * FPS)
     sound.mix(p, m, T, o / 'mix.wav')
+    if (p / 'film3d').exists():
+        return node(p, 'render', o / 'film.mp4', o / 'mix.wav', max(1, min(int(os.environ.get('FILM_PARTS', 3)), os.cpu_count() or 2)))
     n = max(1, min(int(os.environ.get('FILM_PARTS', 4)), os.cpu_count() or 2, math.ceil(total / 60)))   # about 0.5 GB memory each
     step = math.ceil(total / n)
     jobs = [(subprocess.Popen([sys.executable, __file__, 'part', str(p), str(i * step), str(min(total, i * step + step)), str(o / f'part{i}.mp4')], stderr=subprocess.PIPE), i) for i in range(n)]
@@ -281,11 +318,13 @@ def main():
     cmd = sys.argv[1]
     if cmd == 'check':
         return check()
-    if len(sys.argv) < 3 or cmd not in ('new', 'voice', 'sheet', 'render', 'part'):
+    if len(sys.argv) < 3 or cmd not in ('new', 'new3d', 'voice', 'sheet', 'render', 'part'):
         raise SystemExit(__doc__)
     p = pathlib.Path(sys.argv[2]).expanduser().resolve()
     if cmd == 'new':
         return new(p)
+    if cmd == 'new3d':
+        return new3d(p)
     m = load(p)
     if cmd == 'voice':
         return voice(p, m)

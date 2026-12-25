@@ -24,6 +24,9 @@ image credits to pay for.
      Linux:   sudo apt install ffmpeg
    Then open a NEW terminal and run:
      python -m pip install skia-python numpy edge-tts
+   For the 3D look also Node.js (https://nodejs.org) and once:
+     npm install -g playwright
+     npx playwright install chromium
 
 3. USE IT
    Write to Claude, for example:
@@ -31,7 +34,7 @@ image credits to pay for.
 
    Or make the sample film yourself, inside the folder "scripts":
      python film.py check
-     python film.py new "my-first-film"
+     python film.py new3d "my-first-film"      (or "new" for the painted look)
      python film.py voice "my-first-film"
      python film.py sheet "my-first-film"
      python film.py render "my-first-film"
