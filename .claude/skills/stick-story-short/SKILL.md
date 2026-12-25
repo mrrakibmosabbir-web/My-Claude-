@@ -34,7 +34,10 @@ Use 3D unless the user wants the painted look or Node.js is not available. `voic
 6. **Look:** `python film.py sheet "<project>"`, then open `out/sheet.png` and really look at it. Fix, look again. For one moment: `sheet "<project>" 4.2 9.6`.
 7. **Render:** `python film.py render "<project>"` -> `out/film.mp4`. 30 seconds of film take about 5-10 minutes, so run it in the background if you can.
    On a PC with little memory set the environment variable `FILM_PARTS` to 2.
-8. **Check the film** (frames from the MP4, length, sound) and give it to the user with a title and a short description.
+8. **Check the film** (frames from the MP4, length, sound) and give it to the user. Always send these with the finished film, each in its own copy block,
+   in the language of the film: **title** (under 100 characters, best under 60, plus 2 alternatives), **description** (hook, 2-3 sentences, a question
+   for the comments, sources of the facts, 3-5 hashtags) and **tags** (comma-separated, under 500 characters). A debated claim is not a fact in the title:
+   make it a question.
 
 ## The story formula (30 s is about 85-95 words, 10-13 shots)
 
