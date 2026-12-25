@@ -1,6 +1,6 @@
 ---
 name: stick-story-short
-description: Makes narrated 9:16 stick-figure story shorts (YouTube Shorts, Reels, TikTok) entirely from code - big round white heads, thick outlines, glossy hats, a moving 3D camera through painted sets (western street, saloon, inside an eye), depth blur, speed lines and golden aura, word-by-word captions, free neural voice, built-in music and sound effects. Use this skill whenever the user asks for a stick figure video, cartoon story short, "Imagine you're..." psychology or fact short, wild west cartoon, faceless animated Short/Reel, or wants a new video in the style of the sample, even if they never say "skill" or only give a topic or a script.
+description: Makes narrated 9:16 stick-figure story shorts (YouTube Shorts, Reels, TikTok) entirely from code - big round white heads, thick outlines, glossy hats, a moving camera through painted sets or a real 3D world with sun and shadows (three.js), characters that walk, act and never stand still, word-by-word captions, free neural voice, built-in music and sound effects. Use this skill whenever the user asks for a stick figure video, cartoon story short, "Imagine you're..." psychology or fact short, history short, 3D cartoon short, faceless animated Short/Reel, or wants a new video in the style of the sample, even if they never say "skill" or only give a topic or a script.
 ---
 
 # Stick-story shorts
@@ -10,14 +10,26 @@ No image AI, no paid account. Internet is needed only for the voice.
 
 `film.py` = `<this skill folder>/scripts/film.py`. Quote paths with spaces. On Windows run `python`, on Mac/Linux `python3`.
 
+## Two looks
+
+| | 3D (default) | Painted |
+|---|---|---|
+| Start with | `python film.py new3d "<project>"` | `python film.py new "<project>"` |
+| Sets | real 3D rooms and landscapes, sun, shadows, outlines | painted layers with depth blur |
+| Pictures are in | `film3d/src/shots.js`, `film3d/src/sets.js` | `story.py` |
+| Guide | `references/engine3d.md` | `references/engine.md` |
+| Needs | also Node.js and Playwright with Chromium | only Python |
+
+Use 3D unless the user wants the painted look or Node.js is not available. `voice`, `sheet` and `render` are the same commands for both.
+
 ## Workflow
 
 1. **Check:** `python film.py check`. If something is missing, show the user the install line it prints and ask before installing.
 2. **Ask only what is missing:** topic, language, length (default 30 s). Then write the script and show it to the user in the chat
    before drawing: changing a sentence is quick now and slow after the shots are built.
-3. **Project:** `python film.py new "<project folder>"` makes `story.py`, a complete working film. Read it once: it is the best
-   example of every drawing function.
-4. **Write `story.py`:** new sentences, new cast, new shots. Read `references/engine.md` for the functions.
+3. **Project:** `new3d` (or `new`) makes a small working film. Read it once, and for 3D also `assets/example3d/shots.js`.
+4. **Write the film:** the sentences and sounds go into `story.py`. 3D: cast, scenes and sets in `film3d/src`, one scene per sentence, see
+   `references/engine3d.md`. Painted: everything in `story.py`, see `references/engine.md`.
 5. **Voice:** `python film.py voice "<project>"`. Shot lengths come from the voice. Run it again after every change of the words.
 6. **Look:** `python film.py sheet "<project>"`, then open `out/sheet.png` and really look at it. Fix, look again. For one moment: `sheet "<project>" 4.2 9.6`.
 7. **Render:** `python film.py render "<project>"` -> `out/film.mp4`. 30 seconds of film take about 5-10 minutes, so run it in the background if you can.
@@ -42,6 +54,8 @@ No image AI, no paid account. Internet is needed only for the voice.
 
 ## Making it look right
 
+- **Nobody just stands.** In every shot each character walks, gestures, reacts or handles something, and the scene changes with the spoken phrase.
+- **Medium size, bright.** One figure is about half as high as the picture, two fit side by side, faces are well lit.
 - **The camera never rests.** Every shot has a `path()` with a push, pull, swoop or turn. End one shot where the next begins
   (`rich` -> `never`, `night` -> `quiet` in the sample) and they read as a single move; use `cut='whip'` or `cut='flash'` for a jump.
 - **Mix the sizes:** wide, face, extreme close-up of one object, macro. Two shots of the same size in a row look flat.
@@ -64,6 +78,7 @@ No image AI, no paid account. Internet is needed only for the voice.
 
 - `VOICE` and `RATE` are at the top of `story.py`; the list is `edge-tts --list-voices`. Any language works; for scripts such as
   Bengali, Hindi or Arabic set `CAPTION_FONT = ('<full path of a bold font file>',)` because the default font has no such letters.
+- If the user records the voice: first give them the script and a short voice prompt (tone, speed, pauses), then wait for the file.
 - Own recording: save it as `own_voice.wav` (or .mp3 / .m4a) in the project and run `voice`. Read exactly the words in `story.py`.
   With the package `faster-whisper` the word times are exact, without it they are estimated.
 
@@ -77,3 +92,5 @@ No image AI, no paid account. Internet is needed only for the voice.
 | Captions show empty boxes | set `CAPTION_FONT` to a font file for that language |
 | Actor is missing | it is behind the camera (its z must be larger than the camera's z) or outside the picture |
 | Render stops, memory error | `FILM_PARTS=2` |
+| 3D: Bengali, Hindi or Arabic captions | put a bold font as `film3d/caption.ttf` (`CAPTION_FONT` is for the painted look) |
+| 3D: shots.js has n scenes, the narration has m | one entry in `SHOTS` of `shots.js` for every sentence in `story.py` |
