@@ -51,6 +51,9 @@ Use 3D unless the user wants the painted look or Node.js is not available. `voic
 | Reason | 16-25 s | the true fact, shown as a picture | pupils open wide when you want something |
 | Punch line | last 3 s | the rule comes back with a new meaning | "lets your eyes read them to her" |
 
+- **Every script has these four parts, in this order:** strong hook (first 2-3 s, at most 8-9 words) -> curiosity (open questions the viewer needs
+  answered) -> story + value (true facts that answer them) -> payoff (a closing twist that answers the last open question). Show the user the script with
+  the parts and their seconds marked, and then once more as plain text to copy. No voice prompt unless they ask for one.
 - Short spoken sentences. One idea per shot, 1.5-3 s each. The picture shows exactly what the voice is saying.
 - The fact must be true. Look it up, tell the user the source, and do not present a debated finding as certain.
 - Longer film: add an everyday example ("it's like catching a falling phone") and a second twist before the punch line.
@@ -81,7 +84,7 @@ Use 3D unless the user wants the painted look or Node.js is not available. `voic
 
 - `VOICE` and `RATE` are at the top of `story.py`; the list is `edge-tts --list-voices`. Any language works; for scripts such as
   Bengali, Hindi or Arabic set `CAPTION_FONT = ('<full path of a bold font file>',)` because the default font has no such letters.
-- If the user records the voice: first give them the script and a short voice prompt (tone, speed, pauses), then wait for the file.
+- If the user records the voice: first give them the script as plain text to copy, then wait for the file.
 - Own recording: save it as `own_voice.wav` (or .mp3 / .m4a) in the project and run `voice`. Read exactly the words in `story.py`.
   With the package `faster-whisper` the word times are exact, without it they are estimated.
 
