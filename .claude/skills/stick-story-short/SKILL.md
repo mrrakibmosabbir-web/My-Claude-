@@ -51,6 +51,7 @@ Use 3D unless the user wants the painted look or Node.js is not available. `voic
 | Reason | 16-25 s | the true fact, shown as a picture | pupils open wide when you want something |
 | Punch line | last 3 s | the rule comes back with a new meaning | "lets your eyes read them to her" |
 
+- **Read `references/story_patterns.md` before writing a script or a title:** the six beats (odd act, mockery, wrong for a while, turn, "You see", callback), the pace and the picture rules.
 - **Every script has these four parts, in this order:** strong hook (first 2-3 s, at most 8-9 words) -> curiosity (open questions the viewer needs
   answered) -> story + value (true facts that answer them) -> payoff (a closing twist that answers the last open question). Show the user the script with
   the parts and their seconds marked, and then once more as plain text to copy. No voice prompt unless they ask for one.
