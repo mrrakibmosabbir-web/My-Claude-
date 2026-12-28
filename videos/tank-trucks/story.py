@@ -3,7 +3,7 @@ VOICE, RATE = 'en-US-AndrewNeural', '+0%'   # source_voice.mp3 is used, see prep
 MUSIC = 'march.wav'
 TAIL = 1.3
 S = lambda say, *sfx: dict(say=say, sfx=list(sfx))
-SHOTS = [
+ALL = [
     S('A movie director walked up to a tank', ('steps', 0., .16), ('rumble', 0., .2)),
     S('and dressed it as a truck.', ('whoosh', 0., .2), ('flutter', 'dressed', .2), ('thud', 'truck', .5), ('pop', 'truck+.1', .2)),
     S('The tank commander stared at the canvas.', ('pop', 'commander', .22), ('squeak', 'stared', .08)),
@@ -46,3 +46,10 @@ SHOTS = [
     S('"By what?"', ('whoosh', 0., .15)),
     S('"Trucks."', ('boom', 'trucks', .45), ('rumble', 0., .4)),
 ]
+
+# The short cut: these scenes (counted from 1) are left out, and SKIP drops the first words of a scene. CUT = False gives the full 66 s film.
+CUT = True
+DROP = {3, 5, 6, 18, 19, 21, 24, 25, 26, 27, 28, 32, 33} if CUT else set()
+SKIP = {7: 1} if CUT else {}
+IDS = [i for i in range(1, len(ALL) + 1) if i not in DROP]
+SHOTS = [dict(ALL[i - 1], say=' '.join(ALL[i - 1]['say'].split()[SKIP.get(i, 0):])) for i in IDS]

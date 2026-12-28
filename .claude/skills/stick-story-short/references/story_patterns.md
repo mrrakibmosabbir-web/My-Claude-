@@ -33,3 +33,14 @@ Under 45 characters, one concrete object and one contradiction: "Why ... Can't .
 - One accent colour per person or side, so viewers know who is who without names.
 - Light changes with the mood: day, sunset for exile, blue night for danger.
 - Mechanism shot: object large in the middle, cut open, red arrow for the wrong force and green for the right one.
+
+## What the channel's own numbers say (28 Dec 2026)
+
+Two films so far: Japan (49 s) 65.6% stayed, 57% watched on average; Czech hedgehog (47 s) 70.4% stayed, about 68% watched (32 s).
+The Japan film lost most viewers at 4-6 s, exactly where the narration gave a date and a well-known fact.
+This is a small sample, so check it against the next films. Until then it overrides the length given above:
+
+- Aim for 40-45 s, about 130-150 words.
+- No date, place or background in the first 10 s. Put them in the picture (a sign) or in the description.
+- A second surprise or a line of dialogue at 4-6 s.
+- One trick per film. Leave out side stories, even good ones.

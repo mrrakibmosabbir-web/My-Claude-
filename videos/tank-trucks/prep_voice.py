@@ -13,7 +13,7 @@ if not cache.exists():
     seg, _ = WhisperModel('small', device='cpu', compute_type='int8').transcribe(str(src), language='en', word_timestamps=True)
     cache.write_text(json.dumps([(w.word.strip(), w.start, w.end) for q in seg for w in q.words]))
 heard = json.loads(cache.read_text())
-words = ' '.join(s['say'] for s in story.SHOTS).split()
+words = ' '.join(s['say'] for s in story.ALL).split()
 bare = lambda w: re.sub(r'\W', '', w).lower()
 assert [bare(w) for w in words] == [bare(h[0]) for h in heard], 'the recording and the story differ'
 log = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(src), '-af', 'silencedetect=n=-38dB:d=0.22', '-f', 'null', '-'], capture_output=True, text=True).stderr
@@ -36,18 +36,33 @@ f = int(.006 * SR)
 for q in out:
     q[:f] *= np.linspace(0, 1, f); q[-f:] *= np.linspace(1, 0, f)
 y = np.concatenate(out).astype('<f4')
-at = lambda t: float(np.interp(t, *zip(*marks))) / TEMPO + .08
+trim = lambda t: float(np.interp(t, *zip(*marks)))
+n0 = np.cumsum([0] + [len(s['say'].split()) for s in story.ALL]).tolist()
+used = [j for i in story.IDS for j in range(n0[i - 1] + story.SKIP.get(i, 0), n0[i])]
+runs = []                               # neighbouring words that stay together
+for j in used:
+    if runs and runs[-1][1] == j - 1: runs[-1][1] = j
+    else: runs.append([j, j])
+new, parts, pos = {}, [], 0.
+for i, j in runs:
+    u = 0. if not i else max(trim(a[i]) - .1, (trim(b[i - 1]) + trim(a[i])) / 2)
+    v = len(y) / SR if j == len(a) - 1 else (trim(b[j]) + trim(a[j + 1])) / 2
+    q = y[int(u * SR):int(v * SR)].copy(); q[:f] *= np.linspace(0, 1, f); q[-f:] *= np.linspace(1, 0, f); parts.append(q)
+    for k in range(i, j + 1): new[k] = [(trim(t[k]) - u + pos) / TEMPO + .08 for t in (a, b)]
+    pos += len(q) / SR
+y = np.concatenate(parts).astype('<f4')
 flt = f'atempo={TEMPO},highpass=f=75,acompressor=threshold=-24dB:ratio=3:attack=6:release=120:makeup=4,equalizer=f=3200:t=q:w=1:g=2,loudnorm=I=-14:TP=-1.5:LRA=7,adelay=80:all=1'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-i', '-', '-af', flt, '-ar', '48000', '-ac', '1', str(P / 'voice.wav')], input=y.tobytes(), check=True)
+for i in story.SKIP: j = n0[i - 1] + story.SKIP[i]; words[j] = words[j].capitalize()
 shots, k = [], 0
 for s in story.SHOTS:
     n = len(s['say'].split())
-    shots.append(dict(text=s['say'], words=[[words[j], round(at(a[j]), 3), round(at(b[j]), 3)] for j in range(k, k + n)])); k += n
+    shots.append(dict(text=s['say'], words=[[words[j], round(new[j][0], 3), round(new[j][1], 3)] for j in used[k:k + n]])); k += n
 end = math.ceil((shots[-1]['words'][-1][2] + story.TAIL) * FPS) / FPS
 for i, s in enumerate(shots):
     s['start'] = 0. if not i else round((s['words'][0][1] - .06) * FPS) / FPS
 for i, s in enumerate(shots):
     s['length'] = round((shots[i + 1]['start'] if i + 1 < len(shots) else end) - s['start'], 4)
     print(f"{i + 1:2d} {s['start']:6.2f} {s['length']:5.2f}  {s['text']}")
-(P / 'timing.json').write_text(json.dumps(dict(length=end, shots=shots), indent=1))
+(P / 'timing.json').write_text(json.dumps(dict(length=end, ids=story.IDS, shots=shots), indent=1))
 print('Film length', round(end, 2))

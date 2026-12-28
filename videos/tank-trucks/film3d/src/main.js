@@ -1,8 +1,9 @@
 import { T, INK, PI, clamp, lerp, cv } from './core.js';
 import { CAST, Actor } from './people.js';
 import { SETS } from './sets.js';
-import { SHOTS } from './shots.js';
+import { SHOTS as ALL } from './shots.js';
 import timing from '../../timing.json';
+const SHOTS = timing.ids.map(i => ALL[i - 1]); // the scenes used in this cut
 const W = 1080, H = 1920; let R, out, og, small, sg; const scenes = {};
 function init() { R = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H, false); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; out = cv(W, H); og = out.getContext('2d'); small = cv(135, 240); sg = small.getContext('2d'); }
 const camera = new T.PerspectiveCamera(50, W / H, .1, 900);
