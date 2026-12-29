@@ -37,6 +37,8 @@ function torso(g, s, t, sw) {
   if (s.boards) for (const q of [-1, 1]) { poly(g, [[q * 18, -172], [q * 38, -166], [q * 40, -156], [q * 20, -162]], s.boards, 3); }
 }
 function sleeve(g, s, a, e, h, open, flip) {
+  if (s.stick !== 0) { // one straight black line and a round hand
+    const an = Math.atan2(h[1] - a[1], h[0] - a[0]); line(g, [a, h], INK, 10.5); if (open) { g.save(); g.translate(...h); g.rotate(an); for (const q of [-.95, -.3, .35, 1]) line(g, [[0, 0], [17 * cos(q), 17 * sin(q)]], INK, 6); g.restore(); } dot(g, ...h, 9.5, INK); return; }
   const c = s.sleeve || s.top, L = (w, col, k = 1) => { g.beginPath(); g.moveTo(...a); g.lineTo(...e); g.lineTo(lerp(e[0], h[0], k), lerp(e[1], h[1], k)); g.strokeStyle = col; g.lineWidth = w; g.stroke(); };
   const an = Math.atan2(h[1] - e[1], h[0] - e[0]); g.save(); g.translate(...h); g.rotate(an);
   if (open) for (const q of [-.9, -.3, .3, .9]) line(g, [[0, 0], [15 * cos(q), 15 * sin(q)]], INK, 6); else line(g, [[0, 0], [5, flip * -10]], INK, 6.5);
@@ -85,7 +87,8 @@ export function person(g, s, p) {
   if (s.cape) { const w = 8 * sin(t * 3.4) + (wk != null ? -14 * dir : 0); shape(g, [rot(-30, -164), rot(-56, -120), rot(-62 + w * .6, -60), rot(-64 + w, -22), rot(-20 + w, -16), rot(20 + w, -20), rot(62 + w, -26), rot(56 + w * .5, -70), rot(32, -164)], hg(g, -60, 60, s.cape), O); for (const i of [-34, 0, 34]) line(g, [rot(i * .8, -110), rot(i + w, -28)], 'rgba(20,5,30,.35)', 3); }
   if (kn > .6) { shape(g, [[-62, -2], [-58, -30], [-30, -46], [30, -46], [58, -30], [62, -2], [0, 4]], hg(g, -60, 60, s.kit === 'kimono' ? s.top : s.legs || '#4a4458'), O); line(g, [[-6, -8], [14, -30]], 'rgba(20,5,30,.4)', 3); }
   else for (const q of [-1, 1]) { let fx = q * 19 + (p.step || 0) * q, fy = 0, ft = 0; if (wk != null) { const a = wk + (q > 0 ? PI : 0); fx = q * 5 + dir * (p.stride || 30) * cos(a); fy = -17 * Math.max(0, sin(a)); ft = -dir * .35 * Math.max(0, sin(a)); } else { fx += 0; }
-    const hip = [sway + q * 13, hy + 2], [k, e] = ik(hip, [fx, fy - 9], wk != null || p.crouch ? 37 : 33.4, wk != null || p.crouch ? 37 : 33.4, -dir * (wk != null || q === dir ? 1 : -1)); const L = (w, c, a) => line(g, a ? [hip, k, e] : [hip, k], c, w);
+    const hip = [sway + q * 13, hy + 2], [k, e] = ik(hip, [fx, fy - 9], wk != null || p.crouch ? 37 : 33.4, wk != null || p.crouch ? 37 : 33.4, -dir * (wk != null || q === dir ? 1 : -1)); if (s.stick !== 0) { line(g, [hip, [fx, fy - 2]], INK, 11); g.save(); g.translate(fx, fy); g.rotate(ft); const d = wk != null || abs(f) > .35 ? dir : q; line(g, [[0, -2], [17 * d, -1]], INK, 10.5); g.restore(); continue; }
+    const L = (w, c, a) => line(g, a ? [hip, k, e] : [hip, k], c, w);
     if (s.legs) { L(21, INK, 0); L(13.5, s.legs, 0); } L(9, INK, 1); g.save(); g.translate(fx, fy); g.rotate(ft); const d = wk != null || abs(f) > .35 ? dir : q * .8; const bt = s.boot || '#5a3426';
     if (s.tall) { poly(g, [[-9, -34], [9, -34], [9, -8], [-9, -8]], bt, 4); line(g, [[-4, -29], [-4, -14]], 'rgba(255,255,255,.35)', 3); } shape(g, [[-10 * d, -15], [9 * d, -16], [27 * d, -9], [28 * d, 1], [6 * d, 3], [-11 * d, 2]], bt, 4); line(g, [[2 * d, -11], [14 * d, -8]], 'rgba(255,255,255,.35)', 2.6); g.restore(); }
   g.save(); g.translate(sway, hy); g.rotate(lean * PI / 180); g.scale(1, 1 + br * .008); g.translate(0, 76);

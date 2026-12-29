@@ -44,3 +44,10 @@ This is a small sample, so check it against the next films. Until then it overri
 - No date, place or background in the first 10 s. Put them in the picture (a sign) or in the description.
 - A second surprise or a line of dialogue at 4-6 s.
 - One trick per film. Leave out side stories, even good ones.
+
+## Topics and drawing style (29 Dec 2026)
+
+- Shorts over 300K from channels under 20K subscribers (last 3 months) were mostly everyday engineering: tall bridges, trucks under low bridges, a road where trucks flip, why screws turn right. A search for WW2 stories found none by title.
+- Pick a thing everyone sees, that looks wrong, with a surprising reason, and that few channels have made. About ten copies of one title got 1-3K each, so search first.
+- The user wants straight black arms and legs. That is now the default in people.js; `stick: 0` in a character's spec brings back sleeves, trousers and boots.
+- Reusable from videos/straight-highways: roads along any curve, open car, truck, road roller, driver's cab, the brain as a character and its control room.
