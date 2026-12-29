@@ -44,6 +44,7 @@ This is a small sample, so check it against the next films. Until then it overri
 - No date, place or background in the first 10 s. Put them in the picture (a sign) or in the description.
 - A second surprise or a line of dialogue at 4-6 s.
 - One trick per film. Leave out side stories, even good ones.
+- Third film, tank trucks (44 s), after 22 hours: 61.2% stayed, the lowest so far; most views came in hours 1-2, then almost none. No retention graph yet. Likely causes, not proven: the title says "boring" and gives no question, and the first line needs explaining. Prefer a title with a clear question and a first line anyone understands at once.
 
 ## Topics and drawing style (29 Dec 2026)
 
