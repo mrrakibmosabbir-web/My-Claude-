@@ -128,12 +128,12 @@ def mix(p, m, T, out):
         env = np.convolve(np.abs(vo[::48]), np.ones(150) / 150, 'same')     # 1 kHz envelope, 150 ms
         talk = np.convolve(np.clip(env / .02, 0, 1), np.ones(300) / 300, 'same')
         level = rms(vo[np.abs(vo) > .02]) if vo.any() else -18
-        mu *= 10 ** ((level - 14 - rms(mu)) / 20)       # music stays well under the voice
+        mu *= 10 ** ((level - getattr(m, 'MUSIC_GAP', 14) - rms(mu)) / 20)       # music stays well under the voice
         mu *= 1 - .45 * np.interp(np.arange(n), np.arange(len(talk)) * 48, talk)[:len(mu)]
     else:
         mu = 0
     y = np.repeat((vo + fx + mu)[:, None], 2, 1).astype(np.float32)
-    f = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', '-', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=9', '-ar', str(SR), str(out)], stdin=subprocess.PIPE)
+    f = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', '-', '-af', f"loudnorm=I={getattr(m, 'LOUD', -14)}:TP=-1:LRA=9", '-ar', str(SR), str(out)], stdin=subprocess.PIPE)
     f.communicate(y.tobytes())
     if f.returncode:
         raise SystemExit('Mixing the sound failed')
