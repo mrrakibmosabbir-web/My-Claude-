@@ -25,6 +25,10 @@ while i < len(lev):
     if j - i >= 23 and lev[i:j].mean() < -45: sil.append((i / 100, j / 100))
     i = max(j, i + 1)
 a, b = [x[1] for x in heard], [x[2] for x in heard]
+# 'on it.' is said very softly: keep it out of the pause and lift it to the level of the other words
+u, v = 3.17, 3.68; sil = [(v if p < v < q else p, q) for p, q in sil]; x = x.copy(); c = x[int(u * SR):int(v * SR)]
+db = 10 * np.log10(np.mean(c ** 2) + 1e-9); g = min(9., 10 ** ((-19 - db) / 20)); print('soft words', round(db, 1), 'dB, gain', round(g, 1))
+x[int(u * SR):int(v * SR)] = np.clip(c * np.interp(np.arange(len(c)), [0, 2400, len(c) - 1500, len(c)], [1, g, g, 1]), -.9, .9)
 gaps = {}
 for s, e in sil:                        # the measured pauses are more exact than the recogniser
     i = min(range(len(a) - 1), key=lambda i: abs(a[i + 1] - e))
