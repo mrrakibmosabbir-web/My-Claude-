@@ -101,3 +101,9 @@ Use 3D unless the user wants the painted look or Node.js is not available. `voic
 | Render stops, memory error | `FILM_PARTS=2` |
 | 3D: Bengali, Hindi or Arabic captions | put a bold font as `film3d/caption.ttf` (`CAPTION_FONT` is for the painted look) |
 | 3D: shots.js has n scenes, the narration has m | one entry in `SHOTS` of `shots.js` for every sentence in `story.py` |
+
+## Covers and descriptions (user's standing wishes)
+
+- Never repeat the last cover's look. Change at least the colour mood, the scene and the way the words are drawn (outlined letters, tilted blocks, a sign in the scene ...). Keep: 2160 x 3840, very bright, big clear characters, at most 3 words. Examples: `videos/wide-roads/film3d/src/thumb.js` (blue sky, outlined letters) and `thumb2.js` (evening, tilted blocks).
+- Every YouTube description ends with a short subscribe line and one or two short lines on what the channel gives; vary the wording from video to video.
+- Voice: cut breaths and gaps, keep softly spoken words, and make it loud (`LOUD = -11.5`, `MUSIC_GAP = 18` in story.py; see `videos/wide-roads/prep_voice.py`).
