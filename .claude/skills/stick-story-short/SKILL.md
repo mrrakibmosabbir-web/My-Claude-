@@ -114,4 +114,5 @@ Every new video gets, compared with the ones before it:
 
 - Never repeat the last cover's look. Change at least the colour mood, the scene and the way the words are drawn (outlined letters, tilted blocks, a sign in the scene ...). Keep: 2160 x 3840, very bright, big clear characters, at most 3 words. Examples: `videos/wide-roads/film3d/src/thumb.js` (blue sky, outlined letters) and `thumb2.js` (evening, tilted blocks), `videos/chicken-cannon/film3d/src/thumb3.js` (comic sunburst, letters on an arc).
 - Every YouTube description ends with a short subscribe line and one or two short lines on what the channel gives; vary the wording from video to video.
+- Every YouTube description also has a SOURCES part (name of the page + full link, only pages that were opened and really say it) and a short HOW THIS WAS MADE part (what is true, what is invented for the story, how the film was made).
 - Voice: cut breaths and gaps, keep softly spoken words, and make it loud (`LOUD = -11.5`, `MUSIC_GAP = 18` in story.py; see `videos/wide-roads/prep_voice.py`).
