@@ -107,7 +107,7 @@ Use 3D unless the user wants the painted look or Node.js is not available. `voic
 Every new video gets, compared with the ones before it:
 - **new clothes and hats** for all people, the hero too (add a `kit` in `torso` and a `hat` in `people.js`; `videos/chicken-cannon/film3d/src/people.js` has dungarees, lab coat, pilot, Hawaiian shirt, apron, polo, ear defenders, wild hair, ponytail, beanie, straw hat);
 - **new sound effects**: write a `make_sounds.py` in the project that puts its own files into `sfx/` (see `videos/chicken-cannon`), do not reuse the built-in list or the last film's sounds;
-- **new music**: another style, tempo and key (used so far: western walk, country, swing) in `make_music.py`;
+- **new music**: another style, tempo and key (used so far: western walk, country, swing, ska) in `make_music.py`;
 - new places and main colours, so that it does not look like the last one.
 
 ## Covers and descriptions (user's standing wishes)

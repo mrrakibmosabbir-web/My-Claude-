@@ -96,14 +96,17 @@ Object.assign(SETS, {
 });
 
 // ---------------------------------------------------------------- the new bridge over the river
-Object.assign(SETS, {
-  bridge(sc) {
-    sc.fog = new T.Fog('#d4f0ff', 70, 260); sky(sc, '#1288f0', '#5cc4ff', '#dcf6ff', 12, 5); ridge(sc, 185, 30, '#6cc0b0', 5, 0, -8); ridge(sc, 125, 15, '#5cc468', 9, 0, -8);
-    lights(sc, { at: [8, 15, 11], to: [0, 0, -2], i: 3.3, h: 2.5, r: 17, sun: '#fff2d0', up: '#dcf0ff', down: '#a0c8d8' });
+const riverside = (sc, o = {}) => {
+    sc.fog = new T.Fog(o.fog || '#d4f0ff', 70, 260); sky(sc, ...(o.sky || ['#1288f0', '#5cc4ff', '#dcf6ff', 12, 5])); ridge(sc, 185, 30, o.r1 || '#6cc0b0', 5, 0, -8); ridge(sc, 125, 15, o.r2 || '#5cc468', 9, 0, -8);
+    lights(sc, { at: [8, 15, 11], to: [0, 0, -2], i: 3.3, h: 2.5, r: 17, sun: o.sun || '#fff2d0', up: '#dcf0ff', down: '#a0c8d8' });
     sc.add(kit(k => { tower(-17)(k); tower(22)(k); cables([-55, -17, 22, 50])(k);
       const g = ground('#8ee05c', '#5cb844', 9, 900), sand = paint('#ffe0a0'), r = rng(8); // green banks at the end of the bridge and along the sides
       k.box(g, 300, 5.2, 90, 0, -5.4, -104); k.box(sand, 300, 1.2, 3, 0, -5.4, -58.2); for (const s of [-1, 1]) { k.box(g, 60, 4, 260, s * 78, -6, 0); k.box(sand, 4, 1.1, 260, s * 46.5, -5.7, 0); }
       for (let i = 0; i < 34; i++) { const s = i % 2 ? 1 : -1; tree(k, s * (5 + r() * 40), -61 - r() * 26, 1.8 + r() * 1.4, i); } for (let i = 0; i < 40; i++) { const s = i % 2 ? 1 : -1; k.add(paint(['#4fae54', '#6cc45c', '#3f9c5c'][i % 3]), new T.IcosahedronGeometry(1.8 + r() * 1.8, 1), s * (50 + r() * 12), -1 + r(), 30 - i * 2.4, i); }
       for (const [x, z, c] of [[-14, -66, '#ff8a6a'], [13, -68, '#ffd070'], [21, -65, '#8ac8f0']]) { k.box(paint(c), 4, 3.4, 4, x, -.2, z); k.add(paint('#d8483a'), new T.ConeGeometry(3.4, 2, 4).rotateY(PI / 4), x, 4.2, z); } }));
-  },
+};
+Object.assign(SETS, {
+  bridge: sc => riverside(sc),
+  night: sc => riverside(sc, { fog: '#4a5aa8', sky: ['#1a1f6a', '#3a4ab0', '#7a86dc', 7, 5, 1], r1: '#3f58a0', r2: '#2f6a78' }),
+  hot: sc => riverside(sc, { fog: '#ffe6b0', sky: ['#ff8a2a', '#ffc04a', '#fff0b8', 3, 5], r1: '#e8a86a', r2: '#a8c04c', sun: '#ffe0a0' }),
 });
