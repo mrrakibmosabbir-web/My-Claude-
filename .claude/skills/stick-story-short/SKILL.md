@@ -102,8 +102,16 @@ Use 3D unless the user wants the painted look or Node.js is not available. `voic
 | 3D: Bengali, Hindi or Arabic captions | put a bold font as `film3d/caption.ttf` (`CAPTION_FONT` is for the painted look) |
 | 3D: shots.js has n scenes, the narration has m | one entry in `SHOTS` of `shots.js` for every sentence in `story.py` |
 
+## Never the same film twice (user's standing wish)
+
+Every new video gets, compared with the ones before it:
+- **new clothes and hats** for all people, the hero too (add a `kit` in `torso` and a `hat` in `people.js`; `videos/chicken-cannon/film3d/src/people.js` has dungarees, lab coat, pilot, Hawaiian shirt, apron, polo, ear defenders, wild hair, ponytail, beanie, straw hat);
+- **new sound effects**: write a `make_sounds.py` in the project that puts its own files into `sfx/` (see `videos/chicken-cannon`), do not reuse the built-in list or the last film's sounds;
+- **new music**: another style, tempo and key (used so far: western walk, country, swing) in `make_music.py`;
+- new places and main colours, so that it does not look like the last one.
+
 ## Covers and descriptions (user's standing wishes)
 
-- Never repeat the last cover's look. Change at least the colour mood, the scene and the way the words are drawn (outlined letters, tilted blocks, a sign in the scene ...). Keep: 2160 x 3840, very bright, big clear characters, at most 3 words. Examples: `videos/wide-roads/film3d/src/thumb.js` (blue sky, outlined letters) and `thumb2.js` (evening, tilted blocks).
+- Never repeat the last cover's look. Change at least the colour mood, the scene and the way the words are drawn (outlined letters, tilted blocks, a sign in the scene ...). Keep: 2160 x 3840, very bright, big clear characters, at most 3 words. Examples: `videos/wide-roads/film3d/src/thumb.js` (blue sky, outlined letters) and `thumb2.js` (evening, tilted blocks), `videos/chicken-cannon/film3d/src/thumb3.js` (comic sunburst, letters on an arc).
 - Every YouTube description ends with a short subscribe line and one or two short lines on what the channel gives; vary the wording from video to video.
 - Voice: cut breaths and gaps, keep softly spoken words, and make it loud (`LOUD = -11.5`, `MUSIC_GAP = 18` in story.py; see `videos/wide-roads/prep_voice.py`).
