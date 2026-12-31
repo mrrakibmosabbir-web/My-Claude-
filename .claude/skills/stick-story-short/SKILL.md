@@ -116,3 +116,10 @@ Every new video gets, compared with the ones before it:
 - Every YouTube description ends with a short subscribe line and one or two short lines on what the channel gives; vary the wording from video to video.
 - Every YouTube description also has a SOURCES part (name of the page + full link, only pages that were opened and really say it) and a short HOW THIS WAS MADE part (what is true, what is invented for the story, how the film was made).
 - Voice: cut breaths and gaps, keep softly spoken words, and make it loud (`LOUD = -11.5`, `MUSIC_GAP = 18` in story.py; see `videos/wide-roads/prep_voice.py`).
+
+## What to hand over with every finished video (VOXNIX Clips)
+- **YouTube**: title, description, tags, pinned comment, playlist, 4K thumbnail.
+- **Playlist**: name an existing one if it fits, otherwise give a new name with a short description. Existing: `Why "Perfect" Things Don't Work` (roads, bridges, cars), `Strange Jobs That Actually Exist`, `WW2 Stories You Weren't Taught | Animated History Shorts`.
+- **Facebook**: its own title (not the YouTube one) and hashtags, no description.
+- **A question** must stand in the title, the thumbnail or the first seconds of the story.
+- Upload times are given in Saudi time (UTC+3).
