@@ -16,7 +16,7 @@ heard = json.loads(cache.read_text())
 words = ' '.join(s['say'] for s in story.SHOTS).split()
 bare = lambda w: re.sub(r'\W', '', w).lower()
 print('heard differently:', [(w, h[0]) for w, h in zip(words, heard) if bare(w) != bare(h[0])])
-cutoff = (heard[len(words) - 1][2] + heard[len(words)][1]) / 2 if len(heard) > len(words) else None   # only the opening for now
+cutoff = None; assert len(words) == len(heard)   # only the opening for now
 heard = heard[:len(words)]
 x = read(src, cutoff); _r = [20 * np.log10(np.sqrt(np.mean(x[int(h[1] * SR):int(h[2] * SR)] ** 2)) + 1e-6) for h in heard]; x = x * 10 ** ((-19 - float(np.median(_r))) / 20)   # this recording is quiet: bring it to the usual level first
 n = SR // 100; lev = 20 * np.log10(np.sqrt(np.mean(x[:len(x) // n * n].reshape(-1, n) ** 2, 1)) + 1e-7)
