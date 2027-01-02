@@ -1,7 +1,7 @@
-"""Why Did She Build a Road to Nowhere? - words and sounds; pictures are in film3d/src (so far: the opening)"""
+"""Why Did She Build a Road to Nowhere? - words and sounds; pictures are in film3d/src"""
 VOICE, RATE = 'en-US-AndrewNeural', '+0%'   # source_voice.mp3 is used, see prep_voice.py
 MUSIC, MUSIC_GAP, LOUD = 'tune.wav', 18, -12
-TAIL = .5
+TAIL = 1.7
 S = lambda say, *sfx: dict(say=say, sfx=[(n + '.wav', a, v) for n, a, v in sfx])     # own sounds: make_sounds.py
 SHOTS = [
     S('She built a road that goes', ('zoomin', 0., .34), ('beeps', .1, .1)),
@@ -19,4 +19,24 @@ SHOTS = [
     S('Tiny little drink.', ('clinkg', 0., .26), ('sip', 'drink', .3)),
     S('"Best road you ever built," he said.', ('gull', .2, .18), ('surf', 0., .2)),
     S('Then, he heard a horn.', ('bighorn', 'horn-.1', .6)),
+    # the truck
+    S('Up the hill, a giant truck', ('rumble', 0., .42)),
+    S('had lost its brakes.', ('squealb', 0., .2), ('snap', 'brakes-.05', .5)),
+    S('And it was heading straight for his beach.', ('rumble', 0., .3), ('bighorn', 1.1, .34)),
+    S('He ran.', ('runs', 0., .4), ('yelp', .05, .26)),
+    S('The truck hit the gravel.', ('smash', 'hit', .6), ('gravel', 'hit+.05', .44)),
+    S('And its wheels started to sink.', ('grindg', 0., .36)),
+    S('Deeper.', ('sinkg', 0., .36)),
+    S('Slower.', ('slowd', 0., .3)),
+    S('Stopped.', ('boop', .28, .44), ('hiss', .5, .22)),
+    S('The driver was fine.', ('sip', .1, .2), ('yay', 'fine', .26)),
+    S('You see, on long hills,', ('popA', .05, .24), ('rumble', .2, .2)),
+    S('truck brakes can get too hot', ('sizz', .2, .28)),
+    S('and fail.', ('clatter', 'fail-.05', .44), ('pfff', 'fail', .3)),
+    S('Loose gravel grabs the wheels,', ('grindg', 0., .2), ('squeaks', 'grabs-.1', .3)),
+    S('and stops the truck.', ('slowd', .1, .26), ('hiss', 'truck', .22)),
+    S("It's called a runaway truck ramp.", ('thump', .08, .44), ('hammer', 'ramp', .4)),
+    S('So what was the truck carrying?', ('hmm2', .2, .14), ('gulp', 'carrying', .4)),
+    S('She opened the back.', ('door2', 'opened', .44)),
+    S("It was the boss's palm trees.", ('leafs', .0, .4), ('ukes', 'palm', .34), ('wah2', 'trees+.5', .28)),
 ]
